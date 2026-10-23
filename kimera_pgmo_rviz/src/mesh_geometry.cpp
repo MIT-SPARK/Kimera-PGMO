@@ -21,7 +21,9 @@ bool validFace(const traits::Face& face, const std::vector<traits::Vertex>& vert
 }  // namespace
 
 void MeshGeometry::setMesh(std::vector<traits::Vertex> vertices,
-                           std::vector<traits::Face> faces) {
+                           std::vector<traits::Face> faces,
+                           const traits::VertexProperties& properties) {
+  properties_ = properties;
   vertices_ = std::move(vertices);
   faces_ = std::move(faces);
   offsets_ = {};
@@ -60,9 +62,18 @@ void MeshGeometry::validateDelta(const MeshDelta& delta) const {
 }
 
 size_t MeshGeometry::applyDelta(const MeshDelta& delta) {
+  if (!vertices_.empty() && delta.getNumVertices() &&
+      properties_ != delta.vertex_properties()) {
+    throw std::invalid_argument("Mesh delta changes vertex properties");
+  }
+
   const auto recover = needsRecovery(delta.info.sequence_number);
   if (!recover) {
     validateDelta(delta);
+  }
+
+  if (delta.getNumVertices()) {
+    properties_ = delta.vertex_properties();
   }
 
   const auto first_vertex = offsets_.archived_vertices;

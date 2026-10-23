@@ -73,16 +73,15 @@ using PointCallback = std::function<void(const size_t,
  * idx-in-control-points) from the previous two arguments.
  * - k: how many nearby nodes to use to adjust new position of vertices
  */
-template <typename CloudIn,
-          std::enable_if_t<!traits::has_get_stamp<CloudIn>::value, bool> = true>
-void processPoints(const PointCallback& callback,
-                   const CloudIn& points,
-                   char prefix,
-                   const ControlPoints& control_points,
-                   const gtsam::Values& values,
-                   size_t k = 4,
-                   double /* tol_t */ = 10.0,
-                   const std::vector<size_t>* indices = nullptr) {
+template <typename CloudIn>
+void processPointsUntimed(const PointCallback& callback,
+                          const CloudIn& points,
+                          char prefix,
+                          const ControlPoints& control_points,
+                          const gtsam::Values& values,
+                          size_t k = 4,
+                          double /* tol_t */ = 10.0,
+                          const std::vector<size_t>* indices = nullptr) {
   // Check if there are points to deform
   const size_t num_points = indices ? indices->size() : traits::num_vertices(points);
   if (!num_points) {
@@ -126,16 +125,15 @@ void processPoints(const PointCallback& callback,
  * - tol_t: time (in seconds) minimum difference in time that a control point
  * can be used for interpolation
  */
-template <typename CloudIn,
-          std::enable_if_t<traits::has_get_stamp<CloudIn>::value, bool> = true>
-void processPoints(const PointCallback& callback,
-                   const CloudIn& points,
-                   char prefix,
-                   const ControlPoints& control_points,
-                   const gtsam::Values& values,
-                   size_t k = 4,
-                   double tol_t = 10.0,
-                   const std::vector<size_t>* indices = nullptr) {
+template <typename CloudIn>
+void processPointsTimed(const PointCallback& callback,
+                        const CloudIn& points,
+                        char prefix,
+                        const ControlPoints& control_points,
+                        const gtsam::Values& values,
+                        size_t k = 4,
+                        double tol_t = 10.0,
+                        const std::vector<size_t>* indices = nullptr) {
   // Check if there are points to deform
   const size_t num_points = indices ? indices->size() : traits::num_vertices(points);
   if (!num_points) {
@@ -202,6 +200,27 @@ void processPoints(const PointCallback& callback,
       lower_ctrl_pt_idx++;
     }
   }
+}
+
+template <typename CloudIn>
+void processPoints(const PointCallback& callback,
+                   const CloudIn& points,
+                   char prefix,
+                   const ControlPoints& control_points,
+                   const gtsam::Values& values,
+                   size_t k = 4,
+                   double tol_t = 10.0,
+                   const std::vector<size_t>* indices = nullptr) {
+  if constexpr (traits::has_get_stamp<CloudIn>::value) {
+    if (traits::get_vertex_properties(points).has_stamp) {
+      processPointsTimed(
+          callback, points, prefix, control_points, values, k, tol_t, indices);
+      return;
+    }
+  }
+
+  processPointsUntimed(
+      callback, points, prefix, control_points, values, k, tol_t, indices);
 }
 
 /*! \brief Deform a points (i.e. the vertices of a mesh) based on the

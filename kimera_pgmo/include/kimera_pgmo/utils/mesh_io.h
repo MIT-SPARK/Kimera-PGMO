@@ -20,6 +20,7 @@ namespace kimera_pgmo {
 
 struct IOData {
   using Ptr = std::shared_ptr<IOData>;
+  traits::VertexProperties properties;
   std::vector<float> x;
   std::vector<float> y;
   std::vector<float> z;
@@ -85,8 +86,9 @@ void WriteMesh(const std::string& filename,
   const auto num_vertices = traits::num_vertices(vertices);
 
   IOData data;
+  data.properties = props;
   for (size_t i = 0; i < num_vertices; ++i) {
-    traits::VertexTraits traits;
+    traits::VertexData traits;
     const auto pos = traits::get_vertex(vertices, i, &traits);
 
     data.x.push_back(pos.x());
@@ -126,44 +128,42 @@ void WriteMesh(const std::string& filename,
 }
 
 template <typename Vertices, typename Faces>
-void ReadMesh(const std::string& filename, Vertices& vertices, Faces& faces) {
+traits::VertexProperties ReadMesh(const std::string& filename,
+                                  Vertices& vertices,
+                                  Faces& faces) {
   const auto data_ptr = IOData::load(filename);
   if (!data_ptr) {
-    return;
+    return {};
   }
 
   const auto& data = *data_ptr;
   const auto num_vertices = data.x.size();
-  traits::VertexProperties props;
-  props.has_color = data.r.size() == num_vertices;
-  props.has_stamp = data.stamps.size() == num_vertices;
-  props.has_label = data.labels.size() == num_vertices;
-  props.has_first_seen_stamp = data.first_seen_stamps.size() == num_vertices;
+  const auto props = data.properties;
+  const auto fields = props & traits::get_vertex_properties(vertices);
 
   traits::resize_vertices(vertices, num_vertices);
   for (size_t i = 0; i < num_vertices; i++) {
     const traits::Pos pos(data.x[i], data.y[i], data.z[i]);
 
-    traits::VertexTraits traits;
-    traits.properties = props;
-    if (traits.properties.has_color) {
+    traits::VertexData traits;
+    if (props.has_color) {
       const auto alpha = i < data.a.size() ? data.a[i] : static_cast<uint8_t>(255);
       traits.color = traits::Color{data.r[i], data.g[i], data.b[i], alpha};
     }
 
-    if (traits.properties.has_stamp) {
+    if (props.has_stamp) {
       traits.stamp = data.stamps[i];
     }
 
-    if (traits.properties.has_label) {
+    if (props.has_label) {
       traits.label = data.labels[i];
     }
 
-    if (traits.properties.has_first_seen_stamp) {
+    if (props.has_first_seen_stamp) {
       traits.first_seen_stamp = data.first_seen_stamps[i];
     }
 
-    traits::set_vertex(vertices, i, pos, &traits);
+    traits::set_vertex(vertices, i, pos, &traits, fields);
   }
 
   traits::resize_faces(faces, data.faces.size());
@@ -172,6 +172,8 @@ void ReadMesh(const std::string& filename, Vertices& vertices, Faces& faces) {
     traits::Face face{face_vec[0], face_vec[1], face_vec[2]};
     traits::set_face(faces, i, face);
   }
+
+  return props;
 }
 
 template <typename Mesh>
@@ -181,9 +183,9 @@ void WriteMesh(const std::string& filename, const Mesh& mesh) {
 }
 
 template <typename Mesh>
-void ReadMesh(const std::string& filename, Mesh& mesh) {
+traits::VertexProperties ReadMesh(const std::string& filename, Mesh& mesh) {
   // dispatch types that have both vertices and face adl api
-  ReadMesh(filename, mesh, mesh);
+  return ReadMesh(filename, mesh, mesh);
 }
 
 }  // namespace kimera_pgmo

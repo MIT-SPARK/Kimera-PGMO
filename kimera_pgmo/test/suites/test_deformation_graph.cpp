@@ -86,8 +86,7 @@ void SetUpDeformationGraph(DeformationGraph* graph) {
 }
 
 traits::Vertex makePoint(float x, float y, float z, Timestamp stamp) {
-  traits::VertexTraits traits;
-  traits.properties.has_stamp = true;
+  traits::VertexData traits;
   traits.stamp = stamp;
   return {traits::Pos(x, y, z), traits};
 }

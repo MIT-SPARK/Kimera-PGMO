@@ -14,27 +14,17 @@
 #include "kimera_pgmo/mesh_traits.h"  // IWYU pragma: keep
 #include "kimera_pgmo/mesh_types.h"
 
-namespace kimera_pgmo::traits {
-
-template <>
-size_t num_faces(const std::vector<pcl::Vertices>& faces);
-
-template <>
-Face get_face(const std::vector<pcl::Vertices>& faces, size_t i);
-
-template <>
-void resize_faces(std::vector<pcl::Vertices>& faces, size_t size);
-
-template <>
-void set_face(std::vector<pcl::Vertices>& faces, size_t i, const Face& face);
-
-}  // namespace kimera_pgmo::traits
-
 namespace pcl {
 
 using PgmoPos = kimera_pgmo::traits::Pos;
-using PgmoTraits = kimera_pgmo::traits::VertexTraits;
+using PgmoData = kimera_pgmo::traits::VertexData;
 using PgmoProps = kimera_pgmo::traits::VertexProperties;
+using PgmoFace = kimera_pgmo::traits::Face;
+
+size_t pgmoNumFaces(const std::vector<Vertices>& faces);
+PgmoFace pgmoGetFace(const std::vector<Vertices>& faces, size_t i);
+void pgmoResizeFaces(std::vector<Vertices>& faces, size_t size);
+void pgmoSetFace(std::vector<Vertices>& faces, size_t i, const PgmoFace& face);
 
 template <typename T>
 size_t pgmoNumVertices(const PointCloud<T>& cloud) {
@@ -51,51 +41,17 @@ PgmoProps pgmoGetVertexProperties(const PointCloud<T>& /* cloud */) {
   return {traits::has_color_v<T>, false, traits::has_label_v<T>, false};
 }
 
-template <typename T, std::enable_if_t<!traits::has_color_v<T>, bool> = true>
-void setPgmoColorFromPcl(const T&, PgmoTraits&) {}
-
-template <typename T, std::enable_if_t<!traits::has_color_v<T>, bool> = true>
-void setPclColorFromPgmo(const PgmoTraits&, T&) {}
-
-template <typename T, std::enable_if_t<!traits::has_label_v<T>, bool> = true>
-void setPgmoLabelFromPcl(const T&, PgmoTraits&) {}
-
-template <typename T, std::enable_if_t<!traits::has_label_v<T>, bool> = true>
-void setPclLabelFromPgmo(const PgmoTraits&, T&) {}
-
-template <typename T, std::enable_if_t<traits::has_color_v<T>, bool> = true>
-void setPgmoColorFromPcl(const T& p, PgmoTraits& traits) {
-  traits.color = {{p.r, p.g, p.b, p.a}};
-}
-
-template <typename T, std::enable_if_t<traits::has_color_v<T>, bool> = true>
-void setPclColorFromPgmo(const PgmoTraits& traits, T& p) {
-  if (traits.properties.has_color) {
-    p.r = traits.color[0];
-    p.g = traits.color[1];
-    p.b = traits.color[2];
-    p.a = traits.color[3];
-  }
-}
-
-template <typename T, std::enable_if_t<traits::has_label_v<T>, bool> = true>
-void setPgmoLabelFromPcl(const T& p, PgmoTraits& traits) {
-  traits.label = p.label;
-}
-
-template <typename T, std::enable_if_t<traits::has_label_v<T>, bool> = true>
-void setPclLabelFromPgmo(const PgmoTraits& traits, T& p) {
-  if (traits.properties.has_label) {
-    p.label = traits.label;
-  }
-}
-
 template <typename T>
-PgmoPos pgmoGetVertex(const PointCloud<T>& cloud, size_t i, PgmoTraits* traits) {
+PgmoPos pgmoGetVertex(const PointCloud<T>& cloud, size_t i, PgmoData* data) {
   const auto& p = cloud.at(i);
-  if (traits) {
-    setPgmoColorFromPcl<T>(p, *traits);
-    setPgmoLabelFromPcl<T>(p, *traits);
+  if (data) {
+    if constexpr (traits::has_color_v<T>) {
+      data->color = {p.r, p.g, p.b, p.a};
+    }
+
+    if constexpr (traits::has_label_v<T>) {
+      data->label = p.label;
+    }
   }
 
   return {p.x, p.y, p.z};
@@ -105,14 +61,29 @@ template <typename T>
 void pgmoSetVertex(PointCloud<T>& cloud,
                    size_t i,
                    const PgmoPos& pos,
-                   const PgmoTraits* traits) {
+                   const PgmoData* data,
+                   const PgmoProps& fields) {
   auto& p = cloud.at(i);
   p.x = pos.x();
   p.y = pos.y();
   p.z = pos.z();
-  if (traits) {
-    setPclColorFromPgmo(*traits, p);
-    setPclLabelFromPgmo(*traits, p);
+  if (!data) {
+    return;
+  }
+
+  if constexpr (traits::has_color_v<T>) {
+    if (fields.has_color) {
+      p.r = data->color[0];
+      p.g = data->color[1];
+      p.b = data->color[2];
+      p.a = data->color[3];
+    }
+  }
+
+  if constexpr (traits::has_label_v<T>) {
+    if (fields.has_label) {
+      p.label = data->label;
+    }
   }
 }
 
@@ -172,7 +143,7 @@ traits::VertexProperties pgmoGetVertexProperties(const ConstStampedCloud<T>& clo
 template <typename T>
 traits::Pos pgmoGetVertex(const ConstStampedCloud<T>& cloud,
                           size_t i,
-                          traits::VertexTraits* traits) {
+                          traits::VertexData* traits) {
   if (traits) {
     traits->stamp = cloud.stamps.at(i);
   }
@@ -184,15 +155,28 @@ template <typename T>
 void pgmoSetVertex(StampedCloud<T>& cloud,
                    size_t i,
                    const traits::Pos& pos,
-                   const traits::VertexTraits* traits) {
-  pgmoSetVertex(cloud.points, i, pos, traits);
-  if (traits and traits->properties.has_stamp) {
+                   const traits::VertexData* traits,
+                   const traits::VertexProperties& fields) {
+  pgmoSetVertex(cloud.points, i, pos, traits, fields);
+  if (traits and fields.has_stamp) {
     cloud.stamps.at(i) = traits->stamp;
   }
 }
 
 template <typename T>
 uint64_t pgmoGetVertexStamp(const ConstStampedCloud<T>& cloud, size_t i) {
+  return cloud.stamps.at(i);
+}
+
+template <typename T>
+traits::Pos pgmoGetVertex(const StampedCloud<T>& cloud,
+                          size_t i,
+                          traits::VertexData* data) {
+  return pgmoGetVertex(ConstStampedCloud<T>(cloud.points, cloud.stamps), i, data);
+}
+
+template <typename T>
+uint64_t pgmoGetVertexStamp(const StampedCloud<T>& cloud, size_t i) {
   return cloud.stamps.at(i);
 }
 

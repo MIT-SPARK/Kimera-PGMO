@@ -31,11 +31,10 @@ void to_ros(const MeshDelta& delta, kimera_pgmo_msgs::msg::MeshDelta& msg) {
     }
   }
 
-  // TODO(nathan) think about embedding properties here
   const auto num_vertices = delta.getNumVertices();
   msg.vertex_updates.resize(num_vertices);
   for (size_t i = 0; i < num_vertices; i++) {
-    to_ros(delta.getVertex(i), msg.vertex_updates[i]);
+    to_ros(delta.getVertex(i), delta.vertex_properties(), msg.vertex_updates[i]);
   }
 
   msg.face_updates.reserve(delta.faces().size());
@@ -65,7 +64,8 @@ MeshDelta::Ptr from_ros(const kimera_pgmo_msgs::msg::MeshDelta& msg) {
                  std::inserter(*info.prev_to_curr, info.prev_to_curr->end()),
                  [](size_t prev, size_t curr) { return std::make_pair(prev, curr); });
 
-  auto delta = std::make_unique<MeshDelta>(info);
+  const auto properties = vertexProperties(msg.vertex_updates);
+  auto delta = std::make_unique<MeshDelta>(info, properties);
   delta->timestamp_ns = rclcpp::Time(msg.header.stamp).nanoseconds();
   for (size_t i = 0; i < msg.vertex_updates.size(); i++) {
     const auto v = from_ros(msg.vertex_updates[i]);

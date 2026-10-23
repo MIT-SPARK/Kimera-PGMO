@@ -53,12 +53,14 @@ void fillMsg(size_t robot_id,
     return;
   }
 
+  const auto properties = traits::get_vertex_properties(vertices);
+
   // Convert vertices
   msg.vertices.reserve(num_vertices);
   for (size_t i = 0; i < num_vertices; ++i) {
     traits::Vertex v;
     v.pos = traits::get_vertex(vertices, i, &v.traits);
-    to_ros(v, msg.vertices.emplace_back());
+    to_ros(v, properties, msg.vertices.emplace_back());
   }
 
   // Convert polygons
@@ -87,10 +89,12 @@ void fillFromMsg(const Mesh& msg,
     return;
   }
 
+  const auto properties = vertexProperties(msg.vertices);
+  const auto fields = properties & traits::get_vertex_properties(vertices);
   traits::resize_vertices(vertices, num_vertices);
   for (size_t i = 0; i < num_vertices; i++) {
     const auto v = from_ros(msg.vertices[i]);
-    traits::set_vertex(vertices, i, v.pos, &v.traits);
+    traits::set_vertex(vertices, i, v.pos, &v.traits, fields);
   }
 
   const auto num_faces = msg.triangles.size();

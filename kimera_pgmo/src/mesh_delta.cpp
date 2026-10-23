@@ -21,17 +21,18 @@ TrackingInfo TrackingInfo::with_remap(uint16_t sequence_number,
   return info;
 }
 
-MeshDelta::MeshDelta(const TrackingInfo& info) : info(info) {}
+MeshDelta::MeshDelta(const TrackingInfo& info,
+                     const traits::VertexProperties& properties)
+    : info(info), vertex_properties_(properties) {}
 
 size_t MeshDelta::addVertex(const traits::Pos& pos,
-                            const traits::VertexTraits& traits,
+                            const traits::VertexData& traits,
                             bool archive) {
   const size_t index = vertex_updates_.size();
   if (archive) {
     ++num_archived_vertices_;
   }
 
-  vertex_properties_ |= traits.properties;
   vertex_updates_.push_back({pos, traits});
   return index;
 }
@@ -90,7 +91,7 @@ traits::VertexProperties pgmoGetVertexProperties(const MeshDelta& delta) {
 
 traits::Pos pgmoGetVertex(const MeshDelta& delta,
                           size_t i,
-                          traits::VertexTraits* traits) {
+                          traits::VertexData* traits) {
   const auto& point = delta.getVertex(i);
   if (traits) {
     *traits = point.traits;

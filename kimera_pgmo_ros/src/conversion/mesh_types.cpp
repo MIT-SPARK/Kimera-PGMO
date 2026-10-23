@@ -1,5 +1,7 @@
 #include "kimera_pgmo_ros/conversion/mesh_types.h"
 
+#include <stdexcept>
+
 namespace kimera_pgmo::conversions {
 namespace {
 
@@ -33,49 +35,70 @@ traits::Color colorFromRos(const std_msgs::msg::ColorRGBA& msg) {
 
 }  // namespace
 
-void to_ros(const traits::Vertex& v, kimera_pgmo_msgs::msg::Vertex& msg) {
+void to_ros(const traits::Vertex& v,
+            const traits::VertexProperties& properties,
+            kimera_pgmo_msgs::msg::Vertex& msg) {
+  msg = kimera_pgmo_msgs::msg::Vertex{};
   pointFromPgmo(v.pos, msg.pos);
-  if (v.traits.properties.has_color) {
+  if (properties.has_color) {
     msg.has_color = true;
     colorFromPgmo(v.traits.color, msg.color);
   }
 
-  if (v.traits.properties.has_stamp) {  // Point color
+  if (properties.has_stamp) {  // Point color
     msg.has_stamp = true;
     msg.stamp = v.traits.stamp;
   }
 
-  if (v.traits.properties.has_label) {
+  if (properties.has_label) {
     msg.has_label = true;
     msg.label = v.traits.label;
   }
 
-  if (v.traits.properties.has_first_seen_stamp) {
+  if (properties.has_first_seen_stamp) {
     msg.has_first_seen_stamp = true;
     msg.first_seen_stamp = v.traits.first_seen_stamp;
   }
 }
 
+traits::VertexProperties vertexProperties(
+    const std::vector<kimera_pgmo_msgs::msg::Vertex>& vertices) {
+  if (vertices.empty()) {
+    return {};
+  }
+
+  const auto& first = vertices.front();
+  const traits::VertexProperties properties{
+      first.has_color, first.has_stamp, first.has_label, first.has_first_seen_stamp};
+  for (const auto& vertex : vertices) {
+    const traits::VertexProperties current{vertex.has_color,
+                                           vertex.has_stamp,
+                                           vertex.has_label,
+                                           vertex.has_first_seen_stamp};
+    if (current != properties) {
+      throw std::invalid_argument("Mesh message has inconsistent vertex properties");
+    }
+  }
+
+  return properties;
+}
+
 traits::Vertex from_ros(const kimera_pgmo_msgs::msg::Vertex& msg) {
   traits::Vertex v;
   v.pos = pointFromRos(msg.pos);
-  v.traits.properties.has_color = msg.has_color;
-  v.traits.properties.has_stamp = msg.has_stamp;
-  v.traits.properties.has_label = msg.has_label;
-  v.traits.properties.has_first_seen_stamp = msg.has_first_seen_stamp;
-  if (v.traits.properties.has_color) {
+  if (msg.has_color) {
     v.traits.color = colorFromRos(msg.color);
   }
 
-  if (v.traits.properties.has_stamp) {
+  if (msg.has_stamp) {
     v.traits.stamp = msg.stamp;
   }
 
-  if (v.traits.properties.has_label) {
+  if (msg.has_label) {
     v.traits.label = msg.label;
   }
 
-  if (v.traits.properties.has_first_seen_stamp) {
+  if (msg.has_first_seen_stamp) {
     v.traits.first_seen_stamp = msg.first_seen_stamp;
   }
 

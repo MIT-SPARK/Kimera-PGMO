@@ -64,7 +64,7 @@ MeshDelta::Ptr DeltaCompression::computeDelta(uint64_t timestamp_ns,
     delta_ = std::move(archive_delta_);
     archive_delta_.reset();  // technically not needed
   } else {
-    delta_ = std::make_unique<MeshDelta>(tracking_info_);
+    delta_ = std::make_unique<MeshDelta>(tracking_info_, output_properties_);
   }
 
   // Applies any pending vertices that may be left over from old archival passes or from
@@ -225,9 +225,13 @@ void DeltaCompression::archiveBlocksByTime(uint64_t earliest_time_ns) {
 }
 
 void DeltaCompression::archiveBlocks(const BlockFilter& to_archive) {
+  if (!input_properties_) {
+    return;
+  }
+
   // Only reset archive delta if necessary (to allow for multiple archive calls)
   if (!archive_delta_) {
-    archive_delta_.reset(new MeshDelta(tracking_info_));
+    archive_delta_.reset(new MeshDelta(tracking_info_, output_properties_));
   }
 
   // Populate current archived indices
