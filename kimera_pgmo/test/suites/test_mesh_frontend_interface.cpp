@@ -4,6 +4,7 @@
  * @author Yun Chang
  * @author Nathan Hughes
  */
+#include <config_utilities/parsing/yaml.h>
 #include <gtest/gtest.h>
 #include <gtsam/geometry/Pose3.h>
 
@@ -189,6 +190,21 @@ TEST_F(MeshFrontendTest, initialize) {
   } catch (const std::exception&) {
     FAIL();
   }
+}
+
+TEST(MeshFrontendConfig, ParsesCompressionMethods) {
+  using FullMethod = MeshFrontendInterface::FullCompressionMethod;
+  using GraphMethod = MeshFrontendInterface::GraphCompressionMethod;
+
+  const auto full_octree = config::fromYaml<MeshFrontendInterface::Config>(
+      YAML::Load("{full_compression_method: OCTREE, graph_compression_method: BLOCK}"));
+  EXPECT_EQ(full_octree.full_compression_method, FullMethod::OCTREE);
+  EXPECT_EQ(full_octree.graph_compression_method, GraphMethod::BLOCK);
+
+  const auto graph_octree = config::fromYaml<MeshFrontendInterface::Config>(
+      YAML::Load("{full_compression_method: BLOCK, graph_compression_method: OCTREE}"));
+  EXPECT_EQ(graph_octree.full_compression_method, FullMethod::BLOCK);
+  EXPECT_EQ(graph_octree.graph_compression_method, GraphMethod::OCTREE);
 }
 
 TEST_F(MeshFrontendTest, simplifiedMeshHighRes) {

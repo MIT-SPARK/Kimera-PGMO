@@ -5,7 +5,6 @@
  */
 #pragma once
 
-#include <config_utilities/types/enum.h>
 #include <pcl/point_cloud.h>
 #include <pcl/point_types.h>
 #include <pose_graph_tools/pose_graph.h>
@@ -126,16 +125,6 @@ class MeshFrontendInterface {
 
   std::vector<size_t> active_indices_;
   std::vector<size_t> invalid_indices_;
-
- private:
-  inline static const auto enum_init_ =
-      config::Enum<FullCompressionMethod>::Initializer(
-          {{FullCompressionMethod::OCTREE, "OCTREE"},
-           {FullCompressionMethod::BLOCK, "BLOCK"}});
-  inline static const auto enum_init_2 =
-      config::Enum<GraphCompressionMethod>::Initializer(
-          {{GraphCompressionMethod::OCTREE, "OCTREE"},
-           {GraphCompressionMethod::BLOCK, "BLOCK"}});
 };
 
 void declare_config(MeshFrontendInterface::Config& config);

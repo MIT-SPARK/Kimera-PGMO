@@ -7,6 +7,7 @@
 #include "kimera_pgmo/mesh_frontend_interface.h"
 
 #include <config_utilities/config.h>
+#include <config_utilities/types/enum.h>
 #include <config_utilities/validation.h>
 
 #include <chrono>
@@ -18,8 +19,21 @@
 
 namespace kimera_pgmo {
 
+namespace {
+
 using FullCompressionMethod = MeshFrontendInterface::FullCompressionMethod;
 using GraphCompressionMethod = MeshFrontendInterface::GraphCompressionMethod;
+
+const auto full_compression_methods = config::Enum<FullCompressionMethod>::Initializer(
+    {{FullCompressionMethod::OCTREE, "OCTREE"},
+     {FullCompressionMethod::BLOCK, "BLOCK"}});
+
+const auto graph_compression_methods =
+    config::Enum<GraphCompressionMethod>::Initializer(
+        {{GraphCompressionMethod::OCTREE, "OCTREE"},
+         {GraphCompressionMethod::BLOCK, "BLOCK"}});
+
+}  // namespace
 
 void declare_config(MeshFrontendInterface::Config& config) {
   using namespace config;
