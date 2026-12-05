@@ -9,6 +9,7 @@
 #include <config_utilities/printing.h>
 #include <config_utilities/types/enum.h>
 #include <config_utilities/validation.h>
+#include <gtsam/slam/BetweenFactor.h>
 
 #include <chrono>
 #include <cmath>

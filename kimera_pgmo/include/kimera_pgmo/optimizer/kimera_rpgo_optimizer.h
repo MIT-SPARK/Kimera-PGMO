@@ -1,5 +1,9 @@
 #pragma once
-#include <kimera_rpgo/rpgo.h>
+#include <kimera_rpgo/rpgo_config.h>
+
+namespace kimera_rpgo {
+class Rpgo;
+}
 
 #include "kimera_pgmo/optimizer/optimizer_interface.h"
 

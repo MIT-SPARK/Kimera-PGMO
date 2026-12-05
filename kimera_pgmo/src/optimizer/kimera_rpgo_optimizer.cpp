@@ -4,6 +4,7 @@
 #include <config_utilities/factory.h>
 #include <config_utilities/types/enum.h>
 #include <config_utilities/validation.h>
+#include <kimera_rpgo/rpgo.h>
 
 #include <algorithm>
 #include <iomanip>
@@ -126,10 +127,10 @@ KimeraRpgoOptimizer::KimeraRpgoOptimizer(const Config& config)
   rpgo_config_.print_summary = config.print_summary;
   rpgo_config_.solver_config.least_squares_option = config.solver;
   rpgo_config_.solver_config.verbosity = config.verbosity;
-  rpgo_config_.solver_config.setLeastSquaresParamsDefault();
 
   if (config.use_gnc) {
-    rpgo_config_.solver_config.setGncParams(config.gnc);
+    rpgo_config_.solver_config.use_gnc = true;
+    rpgo_config_.solver_config.gnc_params = config.gnc;
   }
 
   if (config.use_pcm) {

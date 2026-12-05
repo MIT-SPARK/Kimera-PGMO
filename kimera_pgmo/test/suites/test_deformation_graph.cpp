@@ -5,6 +5,7 @@
  */
 
 #include <gtest/gtest.h>
+#include <gtsam/slam/BetweenFactor.h>
 #include <kimera_rpgo/rpgo.h>
 
 #include "kimera_pgmo/deformation_edge_factor.h"
@@ -132,7 +133,6 @@ std::vector<traits::Vertex> deformVertices(const DeformationGraph& graph,
 
 void OptimizeOnce(DeformationGraph& deformation_graph) {
   kimera_rpgo::RpgoConfig pgo_config;
-  pgo_config.solver_config.setLeastSquaresParamsDefault();
   kimera_rpgo::Rpgo pgo(pgo_config);
 
   auto factors = *deformation_graph.getFactors();
