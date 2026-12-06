@@ -1,4 +1,7 @@
 #pragma once
+
+#include <numeric>
+
 #include "kimera_pgmo/deformation_graph.h"
 #include "kimera_pgmo/mesh_deformation.h"
 #include "kimera_pgmo/utils/logging.h"

@@ -7,8 +7,9 @@
 #pragma once
 
 #include <type_traits>
+#include <vector>
 
-#include <Eigen/Dense>
+#include <Eigen/Core>
 
 #include "kimera_pgmo/mesh_types.h"
 

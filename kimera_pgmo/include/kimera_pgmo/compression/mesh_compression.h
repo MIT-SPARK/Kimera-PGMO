@@ -6,16 +6,21 @@
 
 #pragma once
 
-#include <pcl/Vertices.h>
-#include <pcl/point_cloud.h>
-#include <pcl/point_types.h>
 #include <spatial_hash/hash.h>
 
 #include <map>
 #include <memory>
 #include <vector>
 
-#include <Eigen/Dense>
+#include <Eigen/Core>
+
+namespace pcl {
+template <typename T>
+class PointCloud;
+struct PointXYZ;
+struct PointXYZRGBA;
+struct Vertices;
+}  // namespace pcl
 
 #include "kimera_pgmo/utils/common_structs.h"
 #include "kimera_pgmo/utils/mesh_interface.h"
@@ -27,14 +32,14 @@ class MeshCompression {
   using PointCloud = pcl::PointCloud<pcl::PointXYZRGBA>;
   using PointCloudXYZ = pcl::PointCloud<pcl::PointXYZ>;
 
-  MeshCompression(double resolution) : resolution_(resolution) {}
+  MeshCompression(double resolution);
 
-  virtual ~MeshCompression() = default;
+  virtual ~MeshCompression();
 
   /*! \brief Get the vertices of the compressed full mesh
    *  - vertices: pointer to vertices of full compressed mesh
    */
-  void getVertices(PointCloud::Ptr vertices) { *vertices = all_vertices_; }
+  void getVertices(std::shared_ptr<PointCloud> vertices);
 
   /*! \brief Get the timestamps of the vertices of the full compressed mesh
    *  - vertex_stamps: pointer to timestamps of the vertices of full compressed
@@ -48,16 +53,12 @@ class MeshCompression {
    * for duplication according to resolution)
    *  - vertices: pointer to vertices in octree
    */
-  void getActiveVertices(PointCloudXYZ::Ptr vertices) {
-    *vertices = *active_vertices_xyz_;
-  }
+  void getActiveVertices(std::shared_ptr<PointCloudXYZ> vertices);
 
   /*! \brief Get the surfaces of the compressed full mesh
    *  - vertices: pointer to surfaces of full compressed mesh
    */
-  void getStoredPolygons(std::shared_ptr<std::vector<pcl::Vertices>> polygons) {
-    *polygons = polygons_;
-  }
+  void getStoredPolygons(std::shared_ptr<std::vector<pcl::Vertices>> polygons);
 
   /*! \brief Get the timestamps of the active vertices (time of the msg from
    * which the vertices were inserted )
@@ -68,7 +69,7 @@ class MeshCompression {
     *timestamps = active_vertex_stamps_;
   }
 
-  size_t getNumVertices() const { return all_vertices_.size(); }
+  size_t getNumVertices() const;
 
   const std::vector<size_t>& getActiveVerticesIndex() const {
     return active_vertices_index_;
@@ -97,7 +98,8 @@ class MeshCompression {
   /*! \brief Reinitialize the compression structure (ie. octree or hash cells)
    *  - active_vertices: xyz of the active vertices
    */
-  virtual void reInitializeStructure(PointCloudXYZ::Ptr active_vertices) = 0;
+  virtual void reInitializeStructure(
+      std::shared_ptr<PointCloudXYZ> active_vertices) = 0;
 
   /*! \brief Check if vertex exists in structure
    */
@@ -105,7 +107,7 @@ class MeshCompression {
 
   /*! \brief Updatae structure
    */
-  virtual void updateStructure(PointCloudXYZ::Ptr vertices) = 0;
+  virtual void updateStructure(std::shared_ptr<PointCloudXYZ> vertices) = 0;
 
   /*! \brief Check if vertex exists in temporary structure
    */
@@ -114,11 +116,11 @@ class MeshCompression {
 
   /*! \brief Initialize temporary structure
    */
-  virtual void initializeTempStructure(PointCloudXYZ::Ptr vertices) = 0;
+  virtual void initializeTempStructure(std::shared_ptr<PointCloudXYZ> vertices) = 0;
 
   /*! \brief Update temporary structure
    */
-  virtual void updateTempStructure(PointCloudXYZ::Ptr vertices) = 0;
+  virtual void updateTempStructure(std::shared_ptr<PointCloudXYZ> vertices) = 0;
 
   /*! \brief Get invalid vertice indices (if any)
    */
@@ -131,9 +133,9 @@ class MeshCompression {
  protected:
   double resolution_;
   // Vertices in octree (vertices of "active" part of mesh)
-  PointCloudXYZ::Ptr active_vertices_xyz_;
+  std::shared_ptr<PointCloudXYZ> active_vertices_xyz_;
   // All verices
-  PointCloud all_vertices_;
+  std::unique_ptr<PointCloud> all_vertices_;
   // All vertex timestamps
   std::vector<Timestamp> all_vertex_stamps_;
   // Maps index of active vertices to index of all vertices

@@ -730,6 +730,8 @@ void DeformationGraph::removePriorsWithPrefix(char prefix) {
   });
 }
 
+size_t DeformationGraph::getNumLoopclosures() const { return num_loopclosures_; }
+
 size_t DeformationGraph::getNumVertices() const {
   size_t num_vertices = 0;
   for (const auto& [prefix, vertices] : control_points_) {
@@ -737,6 +739,28 @@ size_t DeformationGraph::getNumVertices() const {
   }
 
   return num_vertices;
+}
+
+const gtsam::Values* DeformationGraph::getValues() const { return &values_; }
+
+gtsam::Values DeformationGraph::getValuesCopy() const { return values_; }
+
+const gtsam::NonlinearFactorGraph* DeformationGraph::getFactors() const {
+  return &nfg_;
+}
+
+gtsam::NonlinearFactorGraph DeformationGraph::getFactorsCopy() const { return nfg_; }
+
+const std::set<size_t>* DeformationGraph::getKnownInlierSet() const {
+  return &known_inliers_;
+}
+
+std::set<size_t> DeformationGraph::getKnownInlierSetCopy() const {
+  return known_inliers_;
+}
+
+const std::vector<double>* DeformationGraph::getInlierWeights() const {
+  return &inlier_weights_;
 }
 
 void DeformationGraph::fixPosesAsPriors(double prior_variance) {

@@ -205,6 +205,7 @@ class DeformationGraph {
    * @param prefix The prefixes of the key of the nodes corresponding to mesh
    * @param k Number of control points to use for deformation
    * @param tol_t Largest time difference to control point for association
+   * @note Requires `kimera_pgmo/deformation_graph_templates.h`.
    */
   template <typename CloudIn, typename CloudOut>
   void deformPoints(CloudOut& vertices,
@@ -222,6 +223,7 @@ class DeformationGraph {
    * interpolating for deformed mesh
    * - tol_t: largest difference in time such that a control point can be
    * considered for association
+   * @note Requires `kimera_pgmo/deformation_graph_templates.h`.
    */
   template <typename CloudIn>
   void customDeformation(const DeformationCallback& callback,
@@ -231,31 +233,31 @@ class DeformationGraph {
                          double tol_t = 10.0) const;
 
   //! Get the number of loop closures processed by pgo
-  size_t getNumLoopclosures() const { return num_loopclosures_; }
+  size_t getNumLoopclosures() const;
 
   //! Get the number of mesh vertices nodes in the deformation graph
   size_t getNumVertices() const;
 
   //! Gets the estimated values since last optimization
-  const gtsam::Values* getValues() const { return &values_; }
+  const gtsam::Values* getValues() const;
 
   //! Gets the estimated values since last optimization as a copy
-  gtsam::Values getValuesCopy() const { return values_; }
+  gtsam::Values getValuesCopy() const;
 
   //! Gets the factors added to the backend
-  const gtsam::NonlinearFactorGraph* getFactors() const { return &nfg_; }
+  const gtsam::NonlinearFactorGraph* getFactors() const;
 
   //! Gets the factors added to the backend as a copy
-  gtsam::NonlinearFactorGraph getFactorsCopy() const { return nfg_; }
+  gtsam::NonlinearFactorGraph getFactorsCopy() const;
 
   //! Gets the set of known inliers
-  const std::set<size_t>* getKnownInlierSet() const { return &known_inliers_; }
+  const std::set<size_t>* getKnownInlierSet() const;
 
   //! Gets the set of known inliers as a copy
-  std::set<size_t> getKnownInlierSetCopy() const { return known_inliers_; }
+  std::set<size_t> getKnownInlierSetCopy() const;
 
   //! Gets the inlier weights since last optimization
-  const std::vector<double>* getInlierWeights() const { return &inlier_weights_; }
+  const std::vector<double>* getInlierWeights() const;
 
   //! Gets the pose graph corresponding to the underlying factor graph
   pose_graph_tools::PoseGraph::Ptr getPoseGraph(bool include_deformation_edges = false,
@@ -358,5 +360,3 @@ class DeformationGraph {
 };
 
 }  // namespace kimera_pgmo
-
-#include "kimera_pgmo/impl/deformation_graph.h"  // IWYU pragma: keep

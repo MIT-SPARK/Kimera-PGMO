@@ -6,7 +6,12 @@
  */
 #pragma once
 
-#include <pcl/point_types.h>
+#include <cstdint>
+#include <memory>
+
+namespace pcl {
+struct PointXYZRGBA;
+}
 
 #include <array>
 #include <optional>

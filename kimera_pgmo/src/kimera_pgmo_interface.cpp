@@ -10,6 +10,7 @@
 #include <config_utilities/types/enum.h>
 #include <config_utilities/validation.h>
 #include <gtsam/slam/BetweenFactor.h>
+#include <kimera_pgmo/deformation_graph_templates.h>
 
 #include <chrono>
 #include <cmath>

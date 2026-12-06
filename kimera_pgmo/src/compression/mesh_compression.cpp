@@ -5,7 +5,10 @@
  */
 #include "kimera_pgmo/compression/mesh_compression.h"
 
+#include <pcl/Vertices.h>
 #include <pcl/conversions.h>
+#include <pcl/point_cloud.h>
+#include <pcl/point_types.h>
 
 #include <algorithm>
 #include <utility>
@@ -14,6 +17,26 @@
 #include "kimera_pgmo/utils/pcl_utilities.h"
 
 namespace kimera_pgmo {
+
+MeshCompression::MeshCompression(double resolution)
+    : resolution_(resolution), all_vertices_(std::make_unique<PointCloud>()) {}
+
+MeshCompression::~MeshCompression() = default;
+
+void MeshCompression::getVertices(std::shared_ptr<PointCloud> vertices) {
+  *vertices = *all_vertices_;
+}
+
+void MeshCompression::getActiveVertices(std::shared_ptr<PointCloudXYZ> vertices) {
+  *vertices = *active_vertices_xyz_;
+}
+
+void MeshCompression::getStoredPolygons(
+    std::shared_ptr<std::vector<pcl::Vertices>> polygons) {
+  *polygons = polygons_;
+}
+
+size_t MeshCompression::getNumVertices() const { return all_vertices_->size(); }
 
 void MeshCompression::compressAndIntegrate(const MeshInterface& mesh,
                                            PointCloud& new_vertices,
@@ -25,7 +48,7 @@ void MeshCompression::compressAndIntegrate(const MeshInterface& mesh,
   new_triangles.clear();
   new_indices.clear();
 
-  const size_t num_original_vertices = all_vertices_.size();
+  const size_t num_original_vertices = all_vertices_->size();
 
   // Remaps from index in input vertices to index in all_vertices_
   std::unordered_map<size_t, size_t> reindex;
@@ -152,23 +175,23 @@ void MeshCompression::compressAndIntegrate(const MeshInterface& mesh,
       active_vertices_xyz_->push_back(p_xyz);
       updateStructure(active_vertices_xyz_);
       // Add to all vertices
-      all_vertices_.push_back(p);
+      all_vertices_->push_back(p);
       all_vertex_stamps_.push_back(stampFromSec(stamp_in_sec));
       // Add to active vertices index
-      active_vertices_index_.push_back(all_vertices_.size() - 1);
+      active_vertices_index_.push_back(all_vertices_->size() - 1);
       active_vertex_stamps_.push_back(stamp_in_sec);
       // Upate reindex
-      reindex[input_idx] = all_vertices_.size() - 1;
+      reindex[input_idx] = all_vertices_->size() - 1;
       remapping.at(count_to_block[input_idx].first)
-          .insert({count_to_block[input_idx].second, all_vertices_.size() - 1});
+          .insert({count_to_block[input_idx].second, all_vertices_->size() - 1});
       for (const auto& m : converged_vertices[input_idx]) {
         assert(temp_reindex[input_idx] == temp_reindex[m]);
-        reindex[m] = all_vertices_.size() - 1;
+        reindex[m] = all_vertices_->size() - 1;
         remapping.at(count_to_block[m].first)
-            .insert({count_to_block[m].second, all_vertices_.size() - 1});
+            .insert({count_to_block[m].second, all_vertices_->size() - 1});
       }
       // Add to new indices
-      new_indices.push_back(all_vertices_.size() - 1);
+      new_indices.push_back(all_vertices_->size() - 1);
       new_vertices.push_back(p);
     }
   }
