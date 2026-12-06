@@ -1,4 +1,6 @@
+#include <gtsam/inference/Symbol.h>
 #include <gtsam/slam/BetweenFactor.h>
+#include <gtsam/slam/PriorFactor.h>
 
 #include <CLI/CLI.hpp>
 

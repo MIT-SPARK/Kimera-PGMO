@@ -6,6 +6,8 @@
 
 #include <gtest/gtest.h>
 #include <gtsam/slam/BetweenFactor.h>
+#include <gtsam/slam/PriorFactor.h>
+#include <kimera_pgmo/deformation_graph_templates.h>
 #include <kimera_rpgo/rpgo.h>
 
 #include "kimera_pgmo/deformation_edge_factor.h"

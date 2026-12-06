@@ -6,10 +6,12 @@
  */
 #pragma once
 #include <array>
+#include <cstddef>
 #include <cstdint>
+#include <limits>
 #include <unordered_map>
 
-#include <Eigen/Dense>
+#include <Eigen/Core>
 
 namespace kimera_pgmo {
 namespace traits {

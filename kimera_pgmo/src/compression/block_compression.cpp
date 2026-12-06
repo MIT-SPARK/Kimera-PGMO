@@ -5,6 +5,10 @@
  */
 #include "kimera_pgmo/compression/block_compression.h"
 
+#include <pcl/Vertices.h>
+#include <pcl/point_cloud.h>
+#include <pcl/point_types.h>
+
 #include <iterator>
 
 #include "kimera_pgmo/utils/common_functions.h"

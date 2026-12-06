@@ -24,7 +24,7 @@ class BlockCompression : public MeshCompression {
   /*! \brief Reinitialize the cell hash map
    *  - active_vertices: xyz of the active vertices
    */
-  void reInitializeStructure(PointCloudXYZ::Ptr active_vertices) override;
+  void reInitializeStructure(std::shared_ptr<PointCloudXYZ> active_vertices) override;
 
   /*! \brief Check if vertex exists in structure
    */
@@ -32,7 +32,7 @@ class BlockCompression : public MeshCompression {
 
   /*! \brief Updatae structure
    */
-  void updateStructure(PointCloudXYZ::Ptr vertices) override;
+  void updateStructure(std::shared_ptr<PointCloudXYZ> vertices) override;
 
   /*! \brief Check if vertex exists in temporary structure
    */
@@ -40,11 +40,11 @@ class BlockCompression : public MeshCompression {
 
   /*! \brief Initialize temporary structure
    */
-  void initializeTempStructure(PointCloudXYZ::Ptr vertices) override;
+  void initializeTempStructure(std::shared_ptr<PointCloudXYZ> vertices) override;
 
   /*! \brief Update temporary structure
    */
-  void updateTempStructure(PointCloudXYZ::Ptr vertices) override;
+  void updateTempStructure(std::shared_ptr<PointCloudXYZ> vertices) override;
 
  protected:
   // Block grid hash.
