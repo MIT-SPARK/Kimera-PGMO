@@ -77,7 +77,8 @@ void MeshVisual::setPose(const Ogre::Vector3& parent_t_mesh,
 }
 
 void MeshVisual::setColoring(std::shared_ptr<MeshColoring> coloring, size_t revision) {
-  const MeshColoringView view{geometry_.vertices(), geometry_.faces(), visual_ns_};
+  const MeshColoringView view{
+      geometry_.vertices(), geometry_.faces(), visual_ns_, geometry_.properties()};
   coloring->prepare(view, 0);
   std::vector<traits::Color> colors;
   colors.reserve(view.vertices.size());
@@ -104,6 +105,7 @@ void MeshVisual::setMaxVertices(size_t max_vertices) {
 }
 
 void MeshVisual::setMessage(const kimera_pgmo_msgs::msg::Mesh& mesh) {
+  const auto properties = conversions::vertexProperties(mesh.vertices);
   std::vector<traits::Vertex> vertices;
   vertices.reserve(mesh.vertices.size());
   for (const auto& vertex : mesh.vertices) {
@@ -116,7 +118,7 @@ void MeshVisual::setMessage(const kimera_pgmo_msgs::msg::Mesh& mesh) {
     faces.push_back(conversions::from_ros(face));
   }
 
-  geometry_.setMesh(std::move(vertices), std::move(faces));
+  geometry_.setMesh(std::move(vertices), std::move(faces), properties);
   updateColors(0);
   upload();
 }
@@ -128,7 +130,8 @@ void MeshVisual::applyDelta(const MeshDelta& delta) {
 }
 
 void MeshVisual::updateColors(size_t first_changed) {
-  const MeshColoringView view{geometry_.vertices(), geometry_.faces(), visual_ns_};
+  const MeshColoringView view{
+      geometry_.vertices(), geometry_.faces(), visual_ns_, geometry_.properties()};
   if (coloring_->prepare(view, first_changed)) {
     first_changed = 0;
     geometry_.markAllDirty();

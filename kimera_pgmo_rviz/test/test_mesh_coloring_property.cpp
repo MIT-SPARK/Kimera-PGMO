@@ -26,7 +26,7 @@ class MeshColoringPropertyTest : public ::testing::Test {
   std::vector<traits::Vertex> vertices{3};
   std::vector<traits::Face> faces;
   std::string ns = "test";
-  MeshColoringView view{vertices, faces, ns};
+  MeshColoringView view{vertices, faces, ns, {}};
 };
 
 TEST_F(MeshColoringPropertyTest, ModesRetainSettingsAndSaveInactiveEditors) {
@@ -78,8 +78,8 @@ TEST_F(MeshColoringPropertyTest, ProcessorsHaveIndependentBoundsAndOutliveEditor
   select("LastSeen");
   auto first = selector.createColoring();
   auto second = selector.createColoring();
+  view.properties.has_stamp = true;
   for (size_t i = 0; i < vertices.size(); ++i) {
-    vertices[i].traits.properties.has_stamp = true;
     vertices[i].traits.stamp = 10 * (i + 1);
   }
 
@@ -113,7 +113,7 @@ TEST_F(MeshColoringPropertyTest,
   time->subProp("Minimum Time (ns)")->setValue("1700000000000000001");
   time->subProp("Maximum Time (ns)")->setValue("1700000000000000003");
   auto processor = selector.createColoring();
-  vertices[0].traits.properties.has_first_seen_stamp = true;
+  view.properties.has_first_seen_stamp = true;
   vertices[0].traits.first_seen_stamp = 1700000000000000001ULL;
   EXPECT_EQ(processor->color(view, 0), (traits::Color{0, 0, 0, 255}));
   vertices[0].traits.first_seen_stamp += 2;
@@ -133,7 +133,7 @@ TEST_F(MeshColoringPropertyTest, SemanticPaletteFileAndInvalidPlugin) {
   auto semantic = select("Semantic");
   semantic->subProp("Palette")->setValue("File");
   semantic->subProp("Palette File")->setValue(file.fileName());
-  vertices[0].traits.properties.has_label = true;
+  view.properties.has_label = true;
   vertices[0].traits.label = 5;
   EXPECT_EQ(selector.createColoring()->color(view, 0), (traits::Color{255, 0, 0, 128}));
 

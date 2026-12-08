@@ -12,6 +12,7 @@ struct MeshColoringView {
   const std::vector<traits::Vertex>& vertices;
   const std::vector<traits::Face>& faces;
   const std::string& ns;
+  traits::VertexProperties properties;
 };
 
 //! Ogre-, Qt-, and RViz-independent coloring processor.

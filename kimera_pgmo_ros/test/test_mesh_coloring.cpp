@@ -9,13 +9,13 @@ class MeshColoringTest : public ::testing::Test {
   std::vector<traits::Vertex> vertices{3};
   std::vector<traits::Face> faces;
   std::string ns = "test";
-  MeshColoringView view{vertices, faces, ns};
+  MeshColoringView view{vertices, faces, ns, {}};
 };
 
 TEST_F(MeshColoringTest, SourceColorsAndMissingMetadata) {
   RgbMeshColoring rgb{};
   EXPECT_EQ(rgb.color(view, 0), (traits::Color{102, 102, 102, 255}));
-  vertices[0].traits.properties.has_color = true;
+  view.properties.has_color = true;
   vertices[0].traits.color = {10, 20, 30, 40};
   EXPECT_EQ(rgb.color(view, 0), vertices[0].traits.color);
 
@@ -23,7 +23,7 @@ TEST_F(MeshColoringTest, SourceColorsAndMissingMetadata) {
   config.palette = MeshPalette{{5, {255, 0, 0, 255}}};
   SemanticMeshColoring semantic{config};
   EXPECT_EQ(semantic.color(view, 0), vertices[0].traits.color);
-  vertices[1].traits.properties.has_label = true;
+  view.properties.has_label = true;
   vertices[1].traits.label = 5;
   EXPECT_EQ(semantic.color(view, 1), (traits::Color{255, 0, 0, 255}));
 
@@ -36,8 +36,8 @@ TEST_F(MeshColoringTest, SourceColorsAndMissingMetadata) {
 
 TEST_F(MeshColoringTest, TimeBoundsInvalidateArchivedColorsAndHandleRemoval) {
   LastSeenMeshColoring coloring{};
+  view.properties.has_stamp = true;
   for (size_t i = 0; i < vertices.size(); ++i) {
-    vertices[i].traits.properties.has_stamp = true;
     vertices[i].traits.stamp = 10 * (i + 1);
   }
 
@@ -61,8 +61,8 @@ TEST_F(MeshColoringTest, FixedTimeBoundsAndInvalidDurations) {
   config.bounds = MeshTimeBounds{0, 100};
   SeenDurationMeshColoring coloring{config};
   auto& t = vertices[0].traits;
-  t.properties.has_stamp = true;
-  t.properties.has_first_seen_stamp = true;
+  view.properties.has_stamp = true;
+  view.properties.has_first_seen_stamp = true;
   t.first_seen_stamp = 20;
   t.stamp = 10;
   EXPECT_FALSE(coloring.prepare(view, 0));

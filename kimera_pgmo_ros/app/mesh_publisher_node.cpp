@@ -72,9 +72,8 @@ void MeshPublisherNode::publishMesh() {
   RCLCPP_INFO_STREAM(get_logger(), "Loading mesh from: " << config.mesh_filepath);
   std::vector<traits::Vertex> vertices;
   std::vector<traits::Face> faces;
-  ReadMesh(config.mesh_filepath, vertices, faces);
-
-  const auto props = traits::get_vertex_properties(vertices);
+  const auto props = ReadMesh(config.mesh_filepath, vertices, faces);
+  const traits::ConstVertexView view{vertices, props};
   std::stringstream ss;
   ss << "Loaded mesh with " << vertices.size() << " vertices and " << faces.size()
      << " faces";
@@ -87,7 +86,7 @@ void MeshPublisherNode::publishMesh() {
   std_msgs::msg::Header header;
   header.frame_id = config.mesh_frame;
   header.stamp = get_clock()->now();
-  auto msg = conversions::toMsg(config.robot_id, vertices, faces, header);
+  auto msg = conversions::toMsg(config.robot_id, view, faces, header);
   if (!msg) {
     RCLCPP_ERROR(get_logger(), "Unable to convert mesh!");
     return;

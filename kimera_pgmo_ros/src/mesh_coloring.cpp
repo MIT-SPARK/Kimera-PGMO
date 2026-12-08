@@ -71,7 +71,7 @@ bool RgbMeshColoring::prepare(const MeshColoringView&, size_t) { return false; }
 
 traits::Color RgbMeshColoring::color(const MeshColoringView& mesh, size_t i) const {
   const auto& traits = mesh.vertices[i].traits;
-  return traits.properties.has_color ? traits.color : fallback_;
+  return mesh.properties.has_color ? traits.color : fallback_;
 }
 
 UniformMeshColoring::UniformMeshColoring(const UniformColoringConfig& config)
@@ -105,8 +105,8 @@ bool SemanticMeshColoring::prepare(const MeshColoringView&, size_t) { return fal
 traits::Color SemanticMeshColoring::color(const MeshColoringView& mesh,
                                           size_t i) const {
   const auto& traits = mesh.vertices[i].traits;
-  const auto source = traits.properties.has_color ? traits.color : fallback_;
-  if (!traits.properties.has_label) {
+  const auto source = mesh.properties.has_color ? traits.color : fallback_;
+  if (!mesh.properties.has_label) {
     return source;
   }
 
@@ -145,7 +145,7 @@ bool TimeMeshColoring::prepare(const MeshColoringView& mesh, size_t first_change
 
   values_.resize(mesh.vertices.size());
   for (size_t i = first_changed; i < values_.size(); ++i) {
-    values_[i] = value(mesh.vertices[i].traits);
+    values_[i] = value(mesh.vertices[i].traits, mesh.properties);
     if (values_[i]) {
       ++counts_[*values_[i]];
     }
@@ -163,7 +163,7 @@ bool TimeMeshColoring::prepare(const MeshColoringView& mesh, size_t first_change
 }
 
 traits::Color TimeMeshColoring::color(const MeshColoringView& mesh, size_t i) const {
-  const auto stamp = value(mesh.vertices[i].traits);
+  const auto stamp = value(mesh.vertices[i].traits, mesh.properties);
   if (!stamp) {
     return invalid_;
   }
@@ -184,8 +184,8 @@ FirstSeenMeshColoring::FirstSeenMeshColoring(const FirstSeenColoringConfig& conf
     : TimeMeshColoring(config.invalid_color, config.bounds) {}
 
 std::optional<uint64_t> FirstSeenMeshColoring::value(
-    const traits::VertexTraits& t) const {
-  return t.properties.has_first_seen_stamp && t.first_seen_stamp
+    const traits::VertexData& t, const traits::VertexProperties& properties) const {
+  return properties.has_first_seen_stamp && t.first_seen_stamp
              ? std::optional<uint64_t>(t.first_seen_stamp)
              : std::nullopt;
 }
@@ -194,9 +194,9 @@ LastSeenMeshColoring::LastSeenMeshColoring(const LastSeenColoringConfig& config)
     : TimeMeshColoring(config.invalid_color, config.bounds) {}
 
 std::optional<uint64_t> LastSeenMeshColoring::value(
-    const traits::VertexTraits& t) const {
-  return t.properties.has_stamp && t.stamp ? std::optional<uint64_t>(t.stamp)
-                                           : std::nullopt;
+    const traits::VertexData& t, const traits::VertexProperties& properties) const {
+  return properties.has_stamp && t.stamp ? std::optional<uint64_t>(t.stamp)
+                                         : std::nullopt;
 }
 
 SeenDurationMeshColoring::SeenDurationMeshColoring(
@@ -206,8 +206,8 @@ SeenDurationMeshColoring::SeenDurationMeshColoring(
 bool SeenDurationMeshColoring::zeroMinimum() const { return true; }
 
 std::optional<uint64_t> SeenDurationMeshColoring::value(
-    const traits::VertexTraits& t) const {
-  if (!t.properties.has_stamp || !t.properties.has_first_seen_stamp || !t.stamp ||
+    const traits::VertexData& t, const traits::VertexProperties& properties) const {
+  if (!properties.has_stamp || !properties.has_first_seen_stamp || !t.stamp ||
       !t.first_seen_stamp || t.stamp < t.first_seen_stamp) {
     return std::nullopt;
   }
@@ -241,7 +241,7 @@ traits::Color SplitMeshColoring::color(const MeshColoringView& mesh, size_t i) c
     return coloring_->color(mesh, i);
   }
 
-  return vertex.traits.properties.has_color ? vertex.traits.color : fallback_;
+  return mesh.properties.has_color ? vertex.traits.color : fallback_;
 }
 
 }  // namespace kimera_pgmo

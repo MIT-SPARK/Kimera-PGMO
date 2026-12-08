@@ -33,8 +33,9 @@ class MeshDelta {
                                    const std::map<size_t, size_t>& remap = {});
   } const info;
 
-  //! Construct a mesh delta from tracking information
-  explicit MeshDelta(const TrackingInfo& info);
+  //! Construct a delta with fixed attribute availability for all its vertices.
+  explicit MeshDelta(const TrackingInfo& info,
+                     const traits::VertexProperties& properties = {});
 
   /**
    * @brief Construct a delta containing active vertices and faces from a full mesh
@@ -64,12 +65,12 @@ class MeshDelta {
    * @brief Add a new vertex to the mesh delta, optionally archiving it
    * @note All archived vertices must be added before the active vertices
    * @param[in] pos Vertex position
-   * @param[in] traits Vertex properties to add
+   * @param[in] traits Vertex attribute values to add
    * @param[in] archive Whether or not the vertex is archived
    * @return Local index of the added vertex
    */
   size_t addVertex(const traits::Pos& pos,
-                   const traits::VertexTraits& traits,
+                   const traits::VertexData& traits,
                    bool archive = false);
 
   /**
@@ -165,9 +166,7 @@ size_t pgmoNumVertices(const MeshDelta& delta);
 traits::VertexProperties pgmoGetVertexProperties(const MeshDelta& delta);
 
 //! Get a specific vertex from the mesh delta
-traits::Pos pgmoGetVertex(const MeshDelta& delta,
-                          size_t i,
-                          traits::VertexTraits* traits);
+traits::Pos pgmoGetVertex(const MeshDelta& delta, size_t i, traits::VertexData* traits);
 
 //! Get the number of faces in the mesh delta
 size_t pgmoNumFaces(const MeshDelta& delta);

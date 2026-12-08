@@ -34,17 +34,14 @@ struct TestMesh {
   }
 };
 
-traits::VertexTraits makeTraits(uint8_t r, uint8_t g, uint8_t b) {
-  traits::VertexTraits traits;
-  traits.properties.has_color = true;
+traits::VertexData makeTraits(uint8_t r, uint8_t g, uint8_t b) {
+  traits::VertexData traits;
   traits.color = {r, g, b, 255};
   return traits;
 }
 
 void addVertexToDelta(MeshDelta& delta, size_t offset) {
-  traits::VertexTraits traits;
-  traits.properties.has_color = true;
-  traits.properties.has_stamp = true;
+  traits::VertexData traits;
   traits.color = {static_cast<uint8_t>(4 + offset),
                   static_cast<uint8_t>(5 + offset),
                   static_cast<uint8_t>(6 + offset),
@@ -65,7 +62,7 @@ std::vector<size_t> getOffsets(const pcl::PointCloud<pcl::PointXYZRGBA>& cloud) 
 }  // namespace
 
 TEST(MeshDelta, AddVertexCorrect) {
-  MeshDelta delta({0, 0, 0});
+  MeshDelta delta({0, 0, 0}, {true, false, false, false});
 
   EXPECT_EQ(delta.addVertex(traits::Pos(1.0, 0.0, 0.0), {}, true), 0u);
   EXPECT_EQ(delta.getNumVertices(), 1u);
@@ -91,14 +88,14 @@ TEST(MeshDelta, AddVertexCorrect) {
     EXPECT_EQ(delta.getVertex(i).pos.x(), i + 1);
   }
 
-  traits::VertexProperties expected_props{false, false, false, false};
+  traits::VertexProperties expected_props{true, false, false, false};
   EXPECT_EQ(delta.vertex_properties(), expected_props);
 
   traits::Pos p(5.0, 0.0, 0.0);
   const auto expected = makeTraits(1, 2, 3);
   delta.addVertex(p, expected, false);
 
-  traits::VertexTraits result;
+  traits::VertexData result;
   EXPECT_EQ(traits::get_vertex(delta, 4, &result), p);
   EXPECT_EQ(result, expected);
 
@@ -136,7 +133,7 @@ TEST(MeshDelta, AddFacesCorrect) {
 }
 
 TEST(MeshDelta, UpdateSimple) {
-  MeshDelta delta1({0, 0, 0});
+  MeshDelta delta1({0, 0, 0}, {true, false, false, false});
   delta1.addVertex(traits::Pos(1.0, 2.0, 3.0), makeTraits(0, 0, 0));
   delta1.addVertex(traits::Pos(1.0, 2.0, 3.0), makeTraits(1, 0, 0));
   delta1.addVertex(traits::Pos(1.0, 2.0, 3.0), makeTraits(2, 0, 0));
@@ -163,7 +160,7 @@ TEST(MeshDelta, UpdateSimple) {
 
   // Fake archival of 2 vertices and 1 face
   const auto info = MeshDelta::TrackingInfo::with_remap(1, 2, 1, {{0, 0}, {1, 1}});
-  MeshDelta delta2(info);
+  MeshDelta delta2(info, {true, false, false, false});
   delta2.addVertex(traits::Pos(1.0, 2.0, 3.0), makeTraits(2, 0, 0));
   delta2.addVertex(traits::Pos(1.0, 2.0, 3.0), makeTraits(3, 0, 0));
   delta2.addVertex(traits::Pos(1.0, 2.0, 3.0), makeTraits(4, 0, 0));
@@ -201,7 +198,7 @@ TEST(MeshDelta, UpdateWithPendingFaces) {
 
   {  // add a new face that will be archived
     const auto info = MeshDelta::TrackingInfo::with_remap(0, 1, 0, {{0, 3}});
-    MeshDelta delta(info);
+    MeshDelta delta(info, {true, true, false, false});
     addVertexToDelta(delta, 4);
     addVertexToDelta(delta, 5);
     addVertexToDelta(delta, 6);
@@ -223,7 +220,7 @@ TEST(MeshDelta, UpdateWithPendingFaces) {
 
   {  // archive everything but 3
     const auto info = MeshDelta::TrackingInfo::with_remap(0, 1, 0, {{0, 1}});
-    MeshDelta delta(info);
+    MeshDelta delta(info, {true, true, false, false});
     addVertexToDelta(delta, 7);
     addVertexToDelta(delta, 3);
     addVertexToDelta(delta, 8);

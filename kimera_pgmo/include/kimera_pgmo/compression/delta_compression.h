@@ -8,6 +8,8 @@
 #include <spatial_hash/grid.h>
 
 #include <cstdint>
+#include <optional>
+#include <stdexcept>
 
 #include "kimera_pgmo/compression/redundancy_checker.h"
 #include "kimera_pgmo/hashing.h"
@@ -22,7 +24,7 @@ struct VertexInfo {
   //! @brief Position of vertex
   traits::Pos pos = traits::Pos::Zero();
   //! @brief Traits of vertex
-  traits::VertexTraits traits;
+  traits::VertexData traits;
   //! @brief Current vertex index in integrated mesh
   size_t mesh_index;
   //! @brief Was the vertex newly observed this pass
@@ -101,7 +103,7 @@ class DeltaCompression {
   template <typename MergeT>
   void addPoint(uint64_t timestamp_ns,
                 const traits::Pos& point,
-                const traits::VertexTraits& traits,
+                const traits::VertexData& traits,
                 std::vector<size_t>& face_map,
                 LongIndexSet& curr_voxels);
 
@@ -124,6 +126,8 @@ class DeltaCompression {
  protected:
   const spatial_hash::Grid<spatial_hash::LongIndex> grid_;
 
+  std::optional<traits::VertexProperties> input_properties_;
+  traits::VertexProperties output_properties_;
   MeshDelta::Ptr delta_;
   MeshDelta::Ptr archive_delta_;
 

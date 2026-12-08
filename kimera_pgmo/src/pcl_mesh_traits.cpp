@@ -1,27 +1,21 @@
 #include "kimera_pgmo/pcl_mesh_traits.h"
 
-namespace kimera_pgmo::traits {
+namespace pcl {
 
-template <>
-size_t num_faces(const std::vector<pcl::Vertices>& faces) {
-  return faces.size();
-}
+size_t pgmoNumFaces(const std::vector<pcl::Vertices>& faces) { return faces.size(); }
 
-template <>
-Face get_face(const std::vector<pcl::Vertices>& faces, size_t i) {
+PgmoFace pgmoGetFace(const std::vector<pcl::Vertices>& faces, size_t i) {
   const auto& tri = faces.at(i);
   return {static_cast<size_t>(tri.vertices.at(0)),
           static_cast<size_t>(tri.vertices.at(1)),
           static_cast<size_t>(tri.vertices.at(2))};
 }
 
-template <>
-void resize_faces(std::vector<pcl::Vertices>& faces, size_t size) {
+void pgmoResizeFaces(std::vector<pcl::Vertices>& faces, size_t size) {
   faces.resize(size);
 }
 
-template <>
-void set_face(std::vector<pcl::Vertices>& faces, size_t i, const Face& face) {
+void pgmoSetFace(std::vector<pcl::Vertices>& faces, size_t i, const PgmoFace& face) {
   auto& tri = faces.at(i);
   tri.vertices.clear();
   tri.vertices.push_back(face[0]);
@@ -29,4 +23,4 @@ void set_face(std::vector<pcl::Vertices>& faces, size_t i, const Face& face) {
   tri.vertices.push_back(face[2]);
 }
 
-}  // namespace kimera_pgmo::traits
+}  // namespace pcl
