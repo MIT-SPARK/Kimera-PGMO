@@ -21,19 +21,20 @@ namespace kimera_pgmo {
 
 struct TestMesh {
   std::vector<traits::Vertex> points;
-} mesh;
+  traits::VertexProperties properties{true, true, true, true};
+};
 
 size_t pgmoNumVertices(const TestMesh& mesh) {
   return ::kimera_pgmo::pgmoNumVertices(mesh.points);
 }
 
 traits::VertexProperties pgmoGetVertexProperties(const TestMesh& mesh) {
-  return ::kimera_pgmo::pgmoGetVertexProperties(mesh.points);
+  return mesh.properties;
 }
 
 traits::Pos pgmoGetVertex(const TestMesh& mesh,
                           size_t i,
-                          traits::VertexTraits* traits = nullptr) {
+                          traits::VertexData* traits = nullptr) {
   return ::kimera_pgmo::pgmoGetVertex(mesh.points, i, traits);
 }
 
@@ -254,6 +255,7 @@ std::ostream& operator<<(std::ostream& out,
   for (const auto& input : config.inputs) {
     out << " - input: " << input.first << std::endl;
   }
+
   return out;
 }
 
@@ -687,10 +689,10 @@ TEST(DeltaCompression, VertexInfoCorrect) {
 }
 
 TEST(DeltaCompression, UpdateWithMergeCorrect) {
+  TestMesh mesh;
   const auto make_traits =
       [](traits::Timestamp first, traits::Timestamp last, traits::Label label = 0) {
-        return traits::VertexTraits{
-            {true, true, label > 0, true}, {1, 2, 3, 4}, last, label, first};
+        return traits::VertexData{{1, 2, 3, 4}, last, label, first};
       };
 
   mesh.points.push_back({traits::Pos(1, 2, 3), make_traits(1, 2)});
@@ -706,16 +708,16 @@ TEST(DeltaCompression, UpdateWithMergeCorrect) {
   EXPECT_EQ(v.pos.x(), 1.0);
   EXPECT_EQ(v.pos.y(), 2.0);
   EXPECT_EQ(v.pos.z(), 3.0);
-  EXPECT_TRUE(v.traits.properties.has_color);
-  EXPECT_TRUE(v.traits.properties.has_stamp);
-  EXPECT_TRUE(v.traits.properties.has_label);
-  EXPECT_TRUE(v.traits.properties.has_first_seen_stamp);
+  EXPECT_TRUE(delta->vertex_properties().has_color);
+  EXPECT_TRUE(delta->vertex_properties().has_stamp);
+  EXPECT_TRUE(delta->vertex_properties().has_label);
+  EXPECT_TRUE(delta->vertex_properties().has_first_seen_stamp);
   EXPECT_EQ(v.traits.color[0], 1);
   EXPECT_EQ(v.traits.color[1], 2);
   EXPECT_EQ(v.traits.color[2], 3);
   EXPECT_EQ(v.traits.color[3], 4);
   EXPECT_EQ(v.traits.stamp, 4);
-  EXPECT_EQ(v.traits.label, 5);
+  EXPECT_EQ(v.traits.label, 0);
   EXPECT_EQ(v.traits.first_seen_stamp, 0);
 }
 
@@ -772,6 +774,31 @@ TEST_P(DeltaCompressionFixture, CompressionCorrect) {
     output->updateMesh(result_vertices, result_faces, offsets);
     expected.checkMesh(offsets, prev_vertices, result_vertices, result_faces);
   }
+}
+
+TEST(DeltaCompression, RejectMixedPropertiesBeforeIntegration) {
+  TestMesh mesh;
+  mesh.points.push_back({traits::Pos(1, 2, 3), {}});
+  auto other = mesh;
+  other.properties.has_label = false;
+  std::vector<std::pair<BlockIndex, TestMesh>> blocks{{{0, 0, 0}, mesh},
+                                                      {{1, 0, 0}, other}};
+  DeltaCompression compression(0.1);
+  EXPECT_THROW(compression.update(blocks, 1), std::invalid_argument);
+
+  blocks.pop_back();
+  const auto first = compression.update(blocks, 2);
+  ASSERT_EQ(first->getNumVertices(), 1u);
+  EXPECT_EQ(first->info.sequence_number, 1u);
+  EXPECT_EQ(first->vertex_properties(), mesh.properties);
+  blocks.front().second = other;
+  EXPECT_THROW(compression.update(blocks, 3), std::invalid_argument);
+
+  blocks.front().second = mesh;
+  const auto next = compression.update(blocks, 4);
+  ASSERT_EQ(next->getNumVertices(), 1u);
+  EXPECT_EQ(next->info.sequence_number, 2u);
+  EXPECT_EQ(next->getVertex(0).pos, traits::Pos(1, 2, 3));
 }
 
 }  // namespace kimera_pgmo

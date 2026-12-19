@@ -8,6 +8,26 @@ template <typename MeshBlocksT, typename MergeT>
 MeshDelta::Ptr DeltaCompression::update(const MeshBlocksT& mesh,
                                         uint64_t timestamp_ns,
                                         HashedIndexMapping* remapping) {
+  auto properties = input_properties_;
+  for (const auto& [index, block] : mesh) {
+    const auto current = traits::get_vertex_properties(block);
+    if (properties && *properties != current) {
+      throw std::invalid_argument("Compression requires uniform vertex properties");
+    }
+
+    properties = current;
+  }
+
+  if (properties) {
+    const auto output = MergeT::outputProperties(*properties);
+    if (input_properties_ && output != output_properties_) {
+      throw std::invalid_argument("Compression output properties changed");
+    }
+
+    input_properties_ = properties;
+    output_properties_ = output;
+  }
+
   // For every block in the latest input mesh:
   //   - initialize book-keeping for previously unobserved blocks
   //   - add all vertices from the block into the compression (increases refs)
@@ -36,7 +56,7 @@ MeshDelta::Ptr DeltaCompression::update(const MeshBlocksT& mesh,
     std::vector<size_t> local_remapping;
     local_remapping.reserve(num_vertices);
     for (size_t i = 0; i < num_vertices; ++i) {
-      traits::VertexTraits traits;
+      traits::VertexData traits;
       const auto pos = traits::get_vertex(block, i, &traits);
       addPoint<MergeT>(timestamp_ns, pos, traits, local_remapping, curr_voxels);
       if (block_remap) {
@@ -65,7 +85,7 @@ MeshDelta::Ptr DeltaCompression::update(const MeshBlocksT& mesh,
 template <typename MergeT>
 void DeltaCompression::addPoint(uint64_t timestamp,
                                 const traits::Pos& pos,
-                                const traits::VertexTraits& traits,
+                                const traits::VertexData& traits,
                                 std::vector<size_t>& face_map,
                                 spatial_hash::LongIndexSet& curr_voxels) {
   constexpr static const MergeT merger;
@@ -79,7 +99,7 @@ void DeltaCompression::addPoint(uint64_t timestamp,
   }
 
   auto& info = info_iter->second;
-  merger(timestamp, pos, traits, info.pos, info.traits);
+  merger(timestamp, pos, traits, *input_properties_, info.pos, info.traits);
   if (info.sequence_number != tracking_info_.sequence_number) {
     const size_t prev_index = info.mesh_index;
     info.mesh_index = active_remapping_.size();

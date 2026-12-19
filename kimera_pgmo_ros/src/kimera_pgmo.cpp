@@ -22,7 +22,6 @@
 namespace kimera_pgmo {
 
 using kimera_pgmo_msgs::msg::Mesh;
-using kimera_pgmo_msgs::srv::LoadGraphMesh;
 using nav_msgs::msg::Odometry;
 using pose_graph_tools::PoseGraph;
 using std_srvs::srv::Empty;
@@ -103,9 +102,6 @@ void KimeraPgmo::startGraphProcess() {
 
   save_graph_srv_ = create_service<Empty>(
       "save_dgrf", std::bind(&KimeraPgmo::saveGraphCallback, this, _1, _2));
-
-  load_graph_mesh_srv_ = create_service<LoadGraphMesh>(
-      "load_graph_mesh", std::bind(&KimeraPgmo::loadGraphMeshCallback, this, _1, _2));
 
   reset_srv_ = create_service<Empty>(
       "reset_graph", std::bind(&KimeraPgmo::resetGraphCallback, this, _1, _2));
@@ -284,23 +280,6 @@ void KimeraPgmo::saveGraphCallback(const Empty::Request::SharedPtr&,
                                    Empty::Response::SharedPtr) {
   saveDeformationGraph(config_.log_path + std::string("/pgmo.json"));
   RCLCPP_INFO(get_logger(), "KimeraPgmo: Saved deformation graph to file.");
-}
-
-void KimeraPgmo::loadGraphMeshCallback(const LoadGraphSrv::Request::SharedPtr& req,
-                                       LoadGraphSrv::Response::SharedPtr rep) {
-  RCLCPP_INFO(get_logger(),
-              "Loading deformation graph file: %s and ply file: %s. ",
-              req->dgrf_file.c_str(),
-              req->ply_file.c_str());
-
-  {  // start interface critical section
-    std::unique_lock<std::mutex> lock(interface_mutex_);
-    rep->success = loadGraphAndMesh(req->robot_id, req->ply_file, req->dgrf_file, true);
-  }  // end interface critical section
-
-  if (rep->success && optimized_mesh_pub_->get_subscription_count() > 0) {
-    publishMesh();
-  }
 }
 
 void KimeraPgmo::visualizeDeformationGraph() const {

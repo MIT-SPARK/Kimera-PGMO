@@ -11,12 +11,12 @@ namespace kimera_pgmo {
 using traits::Face;
 using traits::Pos;
 using traits::Vertex;
+using traits::VertexData;
 using traits::VertexProperties;
-using traits::VertexTraits;
 
 size_t pgmoNumVertices(const std::vector<Vertex>& vertices) { return vertices.size(); }
 
-Pos pgmoGetVertex(const std::vector<Vertex>& vertices, size_t i, VertexTraits* traits) {
+Pos pgmoGetVertex(const std::vector<Vertex>& vertices, size_t i, VertexData* traits) {
   const auto& v = vertices.at(i);
   if (traits) {
     *traits = v.traits;
@@ -25,8 +25,8 @@ Pos pgmoGetVertex(const std::vector<Vertex>& vertices, size_t i, VertexTraits* t
   return v.pos;
 }
 
-VertexProperties pgmoGetVertexProperties(const std::vector<Vertex>& vertices) {
-  return vertices.empty() ? VertexProperties{} : vertices.front().traits.properties;
+VertexProperties pgmoGetVertexProperties(const std::vector<Vertex>&) {
+  return {true, true, true, true};
 }
 
 void pgmoResizeVertices(std::vector<Vertex>& vertices, size_t size) {
@@ -36,11 +36,28 @@ void pgmoResizeVertices(std::vector<Vertex>& vertices, size_t size) {
 void pgmoSetVertex(std::vector<Vertex>& vertices,
                    size_t i,
                    const Pos& pos,
-                   const VertexTraits* traits) {
+                   const VertexData* traits,
+                   const VertexProperties& fields) {
   auto& v = vertices.at(i);
   v.pos = pos;
-  if (traits) {
-    v.traits = *traits;
+  if (!traits) {
+    return;
+  }
+
+  if (fields.has_color) {
+    v.traits.color = traits->color;
+  }
+
+  if (fields.has_stamp) {
+    v.traits.stamp = traits->stamp;
+  }
+
+  if (fields.has_label) {
+    v.traits.label = traits->label;
+  }
+
+  if (fields.has_first_seen_stamp) {
+    v.traits.first_seen_stamp = traits->first_seen_stamp;
   }
 }
 

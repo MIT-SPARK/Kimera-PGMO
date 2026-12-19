@@ -12,11 +12,14 @@
 namespace kimera_pgmo {
 
 struct DefaultVertexUpdate {
+  static traits::VertexProperties outputProperties(traits::VertexProperties input);
+
   void operator()(uint64_t timestamp_ns,
                   const traits::Pos& pos,
-                  const traits::VertexTraits& traits,
+                  const traits::VertexData& traits,
+                  const traits::VertexProperties& properties,
                   traits::Pos& target_pos,
-                  traits::VertexTraits& target_traits) const;
+                  traits::VertexData& target_traits) const;
 };
 
 }  // namespace kimera_pgmo

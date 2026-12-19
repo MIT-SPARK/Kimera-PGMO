@@ -17,7 +17,9 @@ class MeshGeometry {
     bool dirty = true;
   };
 
-  void setMesh(std::vector<traits::Vertex> vertices, std::vector<traits::Face> faces);
+  void setMesh(std::vector<traits::Vertex> vertices,
+               std::vector<traits::Face> faces,
+               const traits::VertexProperties& properties = {});
   //! Returns the first changed vertex in the canonical mesh.
   //! Non-sequential deltas replace active and pending geometry, retaining archives.
   size_t applyDelta(const MeshDelta& delta);
@@ -26,6 +28,7 @@ class MeshGeometry {
   void markAllDirty();
   void clearDirty();
 
+  const auto& properties() const { return properties_; }
   const auto& vertices() const { return vertices_; }
   const auto& faces() const { return faces_; }
   const auto& chunks() const { return chunks_; }
@@ -44,6 +47,7 @@ class MeshGeometry {
   bool normals_enabled_ = false;
   MeshOffsetInfo offsets_;
   std::optional<uint16_t> sequence_number_;
+  traits::VertexProperties properties_;
   std::vector<traits::Vertex> vertices_;
   std::vector<traits::Face> faces_;
   std::vector<Chunk> chunks_;

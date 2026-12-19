@@ -98,7 +98,9 @@ class TimeMeshColoring : public MeshColoring {
  protected:
   TimeMeshColoring(const traits::Color& invalid,
                    const std::optional<MeshTimeBounds>& bounds);
-  virtual std::optional<uint64_t> value(const traits::VertexTraits& traits) const = 0;
+  virtual std::optional<uint64_t> value(
+      const traits::VertexData& traits,
+      const traits::VertexProperties& properties) const = 0;
   virtual bool zeroMinimum() const { return false; }
 
  private:
@@ -114,7 +116,9 @@ class FirstSeenMeshColoring : public TimeMeshColoring {
   explicit FirstSeenMeshColoring(const FirstSeenColoringConfig& config = {});
 
  protected:
-  std::optional<uint64_t> value(const traits::VertexTraits& t) const override;
+  std::optional<uint64_t> value(
+      const traits::VertexData& t,
+      const traits::VertexProperties& properties) const override;
 };
 
 class LastSeenMeshColoring : public TimeMeshColoring {
@@ -122,7 +126,9 @@ class LastSeenMeshColoring : public TimeMeshColoring {
   explicit LastSeenMeshColoring(const LastSeenColoringConfig& config = {});
 
  protected:
-  std::optional<uint64_t> value(const traits::VertexTraits& t) const override;
+  std::optional<uint64_t> value(
+      const traits::VertexData& t,
+      const traits::VertexProperties& properties) const override;
 };
 
 class SeenDurationMeshColoring : public TimeMeshColoring {
@@ -132,7 +138,9 @@ class SeenDurationMeshColoring : public TimeMeshColoring {
  protected:
   bool zeroMinimum() const override;
 
-  std::optional<uint64_t> value(const traits::VertexTraits& t) const override;
+  std::optional<uint64_t> value(
+      const traits::VertexData& t,
+      const traits::VertexProperties& properties) const override;
 };
 
 class SplitMeshColoring : public MeshColoring {

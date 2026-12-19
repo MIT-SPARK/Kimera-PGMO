@@ -22,17 +22,17 @@ void IOData::save(const std::string& filename, bool binary) const {
   output_file.getElement("vertex").addProperty<float>("x", x);
   output_file.getElement("vertex").addProperty<float>("y", y);
   output_file.getElement("vertex").addProperty<float>("z", z);
-  if (r.size() == x.size() && g.size() == x.size() && b.size() == x.size()) {
+  if (properties.has_color) {
     output_file.getElement("vertex").addProperty<uint8_t>("red", r);
     output_file.getElement("vertex").addProperty<uint8_t>("green", g);
     output_file.getElement("vertex").addProperty<uint8_t>("blue", b);
   }
 
-  if (a.size() == x.size()) {
+  if (properties.has_color) {
     output_file.getElement("vertex").addProperty<uint8_t>("alpha", a);
   }
 
-  if (!stamps.empty()) {
+  if (properties.has_stamp) {
     // Write vertex stamps to ply
     std::vector<uint32_t> stamps_sec;
     std::vector<uint32_t> stamps_nsec;
@@ -48,11 +48,11 @@ void IOData::save(const std::string& filename, bool binary) const {
     output_file.getElement("vertex").addProperty<uint32_t>("nsecs", stamps_nsec);
   }
 
-  if (!labels.empty()) {
+  if (properties.has_label) {
     output_file.getElement("vertex").addProperty<uint32_t>("label", labels);
   }
 
-  if (!first_seen_stamps.empty()) {
+  if (properties.has_first_seen_stamp) {
     // Write vertex stamps to ply
     std::vector<uint32_t> stamps_sec;
     std::vector<uint32_t> stamps_nsec;
@@ -90,6 +90,7 @@ IOData::Ptr IOData::load(const std::string& filename) {
     to_return->r = ply_in.getElement("vertex").getProperty<uint8_t>("red");
     to_return->g = ply_in.getElement("vertex").getProperty<uint8_t>("green");
     to_return->b = ply_in.getElement("vertex").getProperty<uint8_t>("blue");
+    to_return->properties.has_color = true;
     to_return->a = ply_in.getElement("vertex").getProperty<uint8_t>("alpha");
   } catch (...) {
   }
@@ -99,6 +100,7 @@ IOData::Ptr IOData::load(const std::string& filename) {
     const auto nsec = ply_in.getElement("vertex").getProperty<uint32_t>("nsecs");
     assert(sec.size() == nsec.size());
 
+    to_return->properties.has_stamp = true;
     to_return->stamps.reserve(sec.size());
     for (size_t i = 0; i < sec.size(); i++) {
       to_return->stamps.push_back(stampFromSec(sec.at(i)) + nsec.at(i));
@@ -108,6 +110,7 @@ IOData::Ptr IOData::load(const std::string& filename) {
 
   try {
     to_return->labels = ply_in.getElement("vertex").getProperty<uint32_t>("label");
+    to_return->properties.has_label = true;
   } catch (...) {
   }
 
@@ -118,6 +121,7 @@ IOData::Ptr IOData::load(const std::string& filename) {
         ply_in.getElement("vertex").getProperty<uint32_t>("first_seen_nsecs");
     assert(sec.size() == nsec.size());
 
+    to_return->properties.has_first_seen_stamp = true;
     to_return->first_seen_stamps.reserve(sec.size());
     for (size_t i = 0; i < sec.size(); i++) {
       to_return->first_seen_stamps.push_back(stampFromSec(sec.at(i)) + nsec.at(i));

@@ -14,12 +14,14 @@ template <typename Vertices, typename Faces>
 MeshDelta::Ptr MeshDelta::fromMesh(const Vertices& vertices,
                                    const Faces& faces,
                                    const TrackingInfo* info) {
-  auto delta = std::make_unique<MeshDelta>(info ? *info : MeshDelta::TrackingInfo{});
+  const auto properties = traits::get_vertex_properties(vertices);
+  auto delta =
+      std::make_unique<MeshDelta>(info ? *info : MeshDelta::TrackingInfo{}, properties);
   const auto num_vertices = traits::num_vertices(vertices);
   for (size_t i = 0; i < num_vertices; ++i) {
-    traits::VertexTraits traits;
+    traits::VertexData traits;
     const auto pos = traits::get_vertex(vertices, i, &traits);
-    delta->addVertex(pos, &traits);
+    delta->addVertex(pos, traits);
   }
 
   const auto num_faces = traits::num_faces(faces);
@@ -81,6 +83,7 @@ size_t MeshDelta::updateVertices(Vertices& vertices,
   const auto total_vertices = start_idx + vertex_updates_.size();
   traits::resize_vertices(vertices, total_vertices);
 
+  const auto fields = vertex_properties_ & traits::get_vertex_properties(vertices);
   for (size_t i = 0; i < vertex_updates_.size(); ++i) {
     const auto& p = vertex_updates_.at(i);
     traits::Pos pos = p.pos;
@@ -88,7 +91,7 @@ size_t MeshDelta::updateVertices(Vertices& vertices,
       pos = *transform * p.pos;
     }
 
-    traits::set_vertex(vertices, start_idx + i, pos, &p.traits);
+    traits::set_vertex(vertices, start_idx + i, pos, &p.traits, fields);
   }
 
   return start_idx;

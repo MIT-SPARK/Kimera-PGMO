@@ -22,9 +22,7 @@ struct MeshBlock : spatial_hash::Block {
 size_t pgmoNumFaces(const MeshBlock& mesh);
 size_t pgmoNumVertices(const MeshBlock& mesh);
 traits::VertexProperties pgmoGetVertexProperties(const MeshBlock& mesh);
-traits::Pos pgmoGetVertex(const MeshBlock& mesh,
-                          size_t i,
-                          traits::VertexTraits* traits);
+traits::Pos pgmoGetVertex(const MeshBlock& mesh, size_t i, traits::VertexData* traits);
 traits::Face pgmoGetFace(const MeshBlock& mesh, size_t i);
 
 using MeshLayer = spatial_hash::BlockLayer<MeshBlock>;

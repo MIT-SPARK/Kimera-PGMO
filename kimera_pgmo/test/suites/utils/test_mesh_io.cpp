@@ -59,24 +59,13 @@ TEST_F(MeshIOExport, legacySaveDefaultsToAscii) {
 }
 
 TEST_F(MeshIOExport, formatsPreserveVertexOrderAndAttributes) {
-  const std::vector<traits::Vertex> vertices{{{1.25f, -2.5f, 0.0f},
-                                              {{true, true, true, true},
-                                               {255, 0, 10, 17},
-                                               1700000000123456789ULL,
-                                               4000000001U,
-                                               1699999999987654321ULL}},
-                                             {{0.0f, 3.75f, 0.125f},
-                                              {{true, true, true, true},
-                                               {30, 128, 255, 99},
-                                               1700000001987654321ULL,
-                                               256U,
-                                               1700000000000000001ULL}},
-                                             {{-4.5f, 0.25f, 2.0f},
-                                              {{true, true, true, true},
-                                               {0, 255, 100, 255},
-                                               1700000002000000007ULL,
-                                               0U,
-                                               1700000001000000003ULL}}};
+  const std::vector<traits::Vertex> vertices{
+      {{1.25f, -2.5f, 0.0f},
+       {{255, 0, 10, 17}, 1700000000123456789ULL, 4000000001U, 1699999999987654321ULL}},
+      {{0.0f, 3.75f, 0.125f},
+       {{30, 128, 255, 99}, 1700000001987654321ULL, 256U, 1700000000000000001ULL}},
+      {{-4.5f, 0.25f, 2.0f},
+       {{0, 255, 100, 255}, 1700000002000000007ULL, 0U, 1700000001000000003ULL}}};
   const std::vector<traits::Face> faces{{2, 0, 1}};
 
   for (const auto binary : {false, true}) {

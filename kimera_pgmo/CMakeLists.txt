@@ -60,7 +60,8 @@ add_library(
   src/mesh_offset_info.cpp
   src/mesh_traits.cpp
   src/mesh_types.cpp
-  src/pcl_mesh_traits.cpp)
+  src/pcl_mesh_traits.cpp
+  src/pgmo_mesh.cpp)
 target_include_directories(
   ${PROJECT_NAME}
   PUBLIC $<INSTALL_INTERFACE:include>

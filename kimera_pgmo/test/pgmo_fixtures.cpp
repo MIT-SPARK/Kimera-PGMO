@@ -24,9 +24,7 @@ traits::VertexProperties pgmoGetVertexProperties(const MeshBlock& /* mesh */) {
   return {true, false, false, false};
 }
 
-traits::Pos pgmoGetVertex(const MeshBlock& mesh,
-                          size_t i,
-                          traits::VertexTraits* traits) {
+traits::Pos pgmoGetVertex(const MeshBlock& mesh, size_t i, traits::VertexData* traits) {
   const auto& p = mesh.vertices.at(i);
   if (traits) {
     traits->color = traits::Color{p.r, p.g, p.b, p.a};
@@ -65,6 +63,7 @@ pcl::PointXYZRGBA OrderedBlockMeshInterface::getActiveVertex(size_t i) const {
   if (!active_block_) {
     throw std::runtime_error("no active block set");
   }
+
   return active_block_->vertices[i];
 }
 
