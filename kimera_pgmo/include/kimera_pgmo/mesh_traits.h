@@ -48,20 +48,6 @@ void pgmoResizeFaces(std::vector<traits::Face>& faces, size_t size);
 void pgmoSetFace(std::vector<traits::Face>& faces, size_t i, const traits::Face& face);
 
 namespace traits {
-
-size_t pgmoNumVertices(const VertexView& vertices);
-size_t pgmoNumVertices(const ConstVertexView& vertices);
-VertexProperties pgmoGetVertexProperties(const VertexView& vertices);
-VertexProperties pgmoGetVertexProperties(const ConstVertexView& vertices);
-Pos pgmoGetVertex(const VertexView& vertices, size_t i, VertexData* data);
-Pos pgmoGetVertex(const ConstVertexView& vertices, size_t i, VertexData* data);
-void pgmoResizeVertices(VertexView& vertices, size_t size);
-void pgmoSetVertex(VertexView& vertices,
-                   size_t i,
-                   const Pos& pos,
-                   const VertexData* data,
-                   const VertexProperties& fields);
-
 namespace detail {
 
 using ::kimera_pgmo::pgmoGetVertex;

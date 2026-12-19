@@ -47,6 +47,8 @@ TEST(MeshTraits, TraitsCorrect) {
 // These adapters deliberately follow the generic header, as downstream code does.
 namespace downstream {
 
+using kimera_pgmo::traits::VertexProperties;
+
 struct CustomVertex {
   Eigen::Vector3f pos;
   uint64_t timestamp_ns;
@@ -56,8 +58,7 @@ size_t pgmoNumVertices(const std::vector<CustomVertex>& vertices) {
   return vertices.size();
 }
 
-kimera_pgmo::traits::VertexProperties pgmoGetVertexProperties(
-    const std::vector<CustomVertex>& /* vertices */) {
+VertexProperties pgmoGetVertexProperties(const std::vector<CustomVertex>&) {
   return {false, true, false, false};
 }
 
@@ -80,7 +81,7 @@ void pgmoSetVertex(std::vector<CustomVertex>& vertices,
                    size_t i,
                    const Eigen::Vector3f& pos,
                    const kimera_pgmo::traits::VertexData* data,
-                   const kimera_pgmo::traits::VertexProperties& fields) {
+                   const VertexProperties& fields) {
   auto& vertex = vertices.at(i);
   vertex.pos = pos;
   if (data && fields.has_stamp) {
@@ -93,6 +94,7 @@ struct Positions {
 };
 
 size_t pgmoNumVertices(const Positions&) { return 1; }
+
 Eigen::Vector3f pgmoGetVertex(const Positions& vertices,
                               size_t,
                               kimera_pgmo::traits::VertexData*) {
@@ -134,20 +136,6 @@ TEST(MeshTraits, DownstreamVectorAndPartialWrites) {
   traits::set_vertex(vertices, 0, Eigen::Vector3f::Zero(), &data, properties);
   EXPECT_EQ(vertices.front().timestamp_ns, 123u);
   EXPECT_EQ(traits::get_vertex(downstream::Positions{}, 0), Eigen::Vector3f::Ones());
-}
-
-TEST(MeshTraits, ViewsPreserveEmptyPropertiesAndUnselectedFields) {
-  std::vector<traits::Vertex> vertices;
-  traits::VertexView view{vertices, {true, false, false, false}};
-  EXPECT_EQ(traits::get_vertex_properties(view), view.properties);
-  traits::resize_vertices(view, 1);
-  vertices.front().traits.stamp = 73;
-  traits::VertexData data;
-  data.color = {1, 2, 3, 4};
-  data.stamp = 100;
-  traits::set_vertex(view, 0, Eigen::Vector3f::Ones(), &data, {true, true, true, true});
-  EXPECT_EQ(vertices.front().traits.color, data.color);
-  EXPECT_EQ(vertices.front().traits.stamp, 73u);
 }
 
 }  // namespace kimera_pgmo

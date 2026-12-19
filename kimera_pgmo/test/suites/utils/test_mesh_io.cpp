@@ -144,37 +144,4 @@ TEST(TestMeshIO, readWritePly) {
   WriteMeshToPly(std::string(DATASET_PATH) + "/cube.ply", *original_mesh);
 }
 
-TEST(TestMeshIO, EmptyMeshPreservesDeclaredProperties) {
-  const auto path = std::filesystem::temp_directory_path() / "pgmo_empty_traits.ply";
-  std::vector<traits::Vertex> vertices;
-  std::vector<traits::Face> faces;
-  const traits::VertexProperties properties{false, true, false, true};
-  const traits::ConstVertexView view{vertices, properties};
-  WriteMesh(path.string(), view, faces);
-  const auto loaded = ReadMesh(path.string(), vertices, faces);
-  EXPECT_TRUE(vertices.empty());
-  EXPECT_EQ(loaded, properties);
-  std::filesystem::remove(path);
-}
-
-TEST(TestMeshIO, MissingSourceFieldsPreserveDestinationAttributes) {
-  const auto path = std::filesystem::temp_directory_path() / "pgmo_partial_traits.ply";
-  std::vector<traits::Vertex> source(1);
-  source.front().pos = traits::Pos(1, 2, 3);
-  source.front().traits.stamp = 12345678901ULL;
-  const traits::ConstVertexView view{source, {false, true, false, false}};
-  std::vector<traits::Face> faces;
-  WriteMesh(path.string(), view, faces);
-
-  std::vector<traits::Vertex> target(1);
-  target.front().traits.color = {1, 2, 3, 4};
-  const auto properties = ReadMesh(path.string(), target, faces);
-  ASSERT_EQ(target.size(), 1u);
-  EXPECT_EQ(properties, view.properties);
-  EXPECT_EQ(target.front().pos, source.front().pos);
-  EXPECT_EQ(target.front().traits.stamp, source.front().traits.stamp);
-  EXPECT_EQ(target.front().traits.color, (traits::Color{1, 2, 3, 4}));
-  std::filesystem::remove(path);
-}
-
 }  // namespace kimera_pgmo

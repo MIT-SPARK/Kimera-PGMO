@@ -10,7 +10,6 @@
 #include <cstdint>
 #include <limits>
 #include <unordered_map>
-#include <vector>
 
 #include <Eigen/Core>
 
@@ -23,9 +22,7 @@ using Pos = Eigen::Vector3f;
 using Timestamp = uint64_t;
 using Label = uint32_t;
 
-/**
- * @brief Fields available for every vertex in a collection, including empty ones
- */
+//! Fields available for every vertex in a collection, including empty ones
 struct VertexProperties {
   bool has_color = false;
   bool has_stamp = false;
@@ -38,7 +35,7 @@ struct VertexProperties {
 bool operator==(const VertexProperties& lhs, const VertexProperties& rhs);
 bool operator!=(const VertexProperties& lhs, const VertexProperties& rhs);
 
-//! Optional vertex values; availability is defined by the containing mesh.
+//! Optional vertex values (availability is defined by the containing mesh)
 struct VertexData {
   Color color = {0, 0, 0, 0};
   Timestamp stamp = 0;
@@ -48,21 +45,9 @@ struct VertexData {
 
 bool operator==(const VertexData& lhs, const VertexData& rhs);
 
-//! Fully attributed storage; a VertexView can restrict the available fields.
 struct Vertex {
   traits::Pos pos = traits::Pos::Zero();
   traits::VertexData traits;
-};
-
-//! A view of vertices with instance-dependent attribute availability.
-struct VertexView {
-  std::vector<Vertex>& vertices;
-  VertexProperties properties;
-};
-
-struct ConstVertexView {
-  const std::vector<Vertex>& vertices;
-  VertexProperties properties;
 };
 
 VertexProperties operator&(VertexProperties lhs, const VertexProperties& rhs);

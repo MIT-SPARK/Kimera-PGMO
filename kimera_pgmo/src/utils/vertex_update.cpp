@@ -7,32 +7,32 @@
 
 namespace kimera_pgmo {
 
-traits::VertexProperties DefaultVertexUpdate::outputProperties(
-    traits::VertexProperties input) {
+using traits::VertexProperties;
+
+VertexProperties DefaultVertexUpdate::outputProperties(VertexProperties input) {
   input.has_stamp = true;
   input.has_first_seen_stamp = true;
   return input;
 }
 
-void DefaultVertexUpdate::operator()(uint64_t timestamp_ns,
+void DefaultVertexUpdate::operator()(uint64_t stamp,
                                      const traits::Pos& pos,
                                      const traits::VertexData& traits,
-                                     const traits::VertexProperties& properties,
+                                     const traits::VertexProperties& props,
                                      traits::Pos& target_pos,
-                                     traits::VertexData& target_traits) const {
+                                     traits::VertexData& target) const {
   target_pos = pos;
-  target_traits.stamp =
-      std::max(target_traits.stamp, properties.has_stamp ? traits.stamp : timestamp_ns);
-  target_traits.first_seen_stamp = std::min(
-      target_traits.first_seen_stamp,
-      properties.has_first_seen_stamp ? traits.first_seen_stamp : timestamp_ns);
+  const auto latest_stamp = props.has_stamp ? traits.stamp : stamp;
+  target.stamp = std::max(target.stamp, latest_stamp);
+  const auto first_stamp = props.has_first_seen_stamp ? traits.first_seen_stamp : stamp;
+  target.first_seen_stamp = std::min(target.first_seen_stamp, first_stamp);
 
-  if (properties.has_color) {
-    target_traits.color = traits.color;
+  if (props.has_color) {
+    target.color = traits.color;
   }
 
-  if (properties.has_label) {
-    target_traits.label = traits.label;
+  if (props.has_label) {
+    target.label = traits.label;
   }
 }
 

@@ -72,28 +72,3 @@ void pgmoSetFace(std::vector<Face>& faces, size_t i, const Face& face) {
 }
 
 }  // namespace kimera_pgmo
-
-namespace kimera_pgmo::traits {
-
-size_t pgmoNumVertices(const VertexView& v) { return v.vertices.size(); }
-size_t pgmoNumVertices(const ConstVertexView& v) { return v.vertices.size(); }
-VertexProperties pgmoGetVertexProperties(const VertexView& v) { return v.properties; }
-VertexProperties pgmoGetVertexProperties(const ConstVertexView& v) {
-  return v.properties;
-}
-Pos pgmoGetVertex(const VertexView& v, size_t i, VertexData* data) {
-  return kimera_pgmo::pgmoGetVertex(v.vertices, i, data);
-}
-Pos pgmoGetVertex(const ConstVertexView& v, size_t i, VertexData* data) {
-  return kimera_pgmo::pgmoGetVertex(v.vertices, i, data);
-}
-void pgmoResizeVertices(VertexView& v, size_t size) { v.vertices.resize(size); }
-void pgmoSetVertex(VertexView& v,
-                   size_t i,
-                   const Pos& pos,
-                   const VertexData* data,
-                   const VertexProperties& fields) {
-  kimera_pgmo::pgmoSetVertex(v.vertices, i, pos, data, fields & v.properties);
-}
-
-}  // namespace kimera_pgmo::traits
