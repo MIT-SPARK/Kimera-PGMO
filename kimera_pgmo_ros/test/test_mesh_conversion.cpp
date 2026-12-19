@@ -20,6 +20,7 @@ TEST(MeshConversion, RoundTripCorrect) {
   EXPECT_FALSE(msg->vertices.has_color);
 
   PgmoMesh target;
+  target.properties.has_stamp = true;
   target.vertices.resize(2);
   target.vertices[0].traits.color = {1, 2, 3, 4};
   conversions::fillFromMsg(*msg, target, target.faces);
