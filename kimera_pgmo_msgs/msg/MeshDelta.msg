@@ -16,7 +16,7 @@ uint64[] previous_indices
 uint64[] current_indices
 
 # vertices
-kimera_pgmo_msgs/Vertex[] vertex_updates
+kimera_pgmo_msgs/Vertices vertex_updates
 
 # active face indices
 kimera_pgmo_msgs/TriangleIndices[] face_updates

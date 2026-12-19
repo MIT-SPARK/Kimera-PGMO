@@ -17,9 +17,7 @@
 #include <thread>
 #include <vector>
 
-#include <kimera_pgmo_msgs/msg/absolute_pose_stamped.hpp>
 #include <kimera_pgmo_msgs/msg/mesh.hpp>
-#include <kimera_pgmo_msgs/srv/load_graph_mesh.hpp>
 #include <nav_msgs/msg/odometry.hpp>
 #include <nav_msgs/msg/path.hpp>
 #include <rclcpp/rclcpp.hpp>
@@ -37,7 +35,6 @@ class KimeraPgmo : public KimeraPgmoInterface, public rclcpp::Node {
   using OdomMsg = nav_msgs::msg::Odometry;
   using PathMsg = nav_msgs::msg::Path;
   using MarkerMsg = visualization_msgs::msg::Marker;
-  using LoadGraphSrv = kimera_pgmo_msgs::srv::LoadGraphMesh;
 
   struct Config : KimeraPgmoConfig {
     std::string frame_id;
@@ -109,10 +106,6 @@ class KimeraPgmo : public KimeraPgmoInterface, public rclcpp::Node {
   void saveGraphCallback(const std_srvs::srv::Empty::Request::SharedPtr&,
                          std_srvs::srv::Empty::Response::SharedPtr);
 
-  //! Loads a deformation graph and associated mesh.
-  void loadGraphMeshCallback(const LoadGraphSrv::Request::SharedPtr& req,
-                             LoadGraphSrv::Response::SharedPtr rep);
-
   //! Clear and reset the deformation graph.
   void resetGraphCallback(const std_srvs::srv::Empty::Request::SharedPtr&,
                           std_srvs::srv::Empty::Response::SharedPtr);
@@ -143,7 +136,6 @@ class KimeraPgmo : public KimeraPgmoInterface, public rclcpp::Node {
   rclcpp::Service<std_srvs::srv::Empty>::SharedPtr save_mesh_srv_;
   rclcpp::Service<std_srvs::srv::Empty>::SharedPtr save_traj_srv_;
   rclcpp::Service<std_srvs::srv::Empty>::SharedPtr save_graph_srv_;
-  rclcpp::Service<kimera_pgmo_msgs::srv::LoadGraphMesh>::SharedPtr load_graph_mesh_srv_;
   rclcpp::Service<std_srvs::srv::Empty>::SharedPtr reset_srv_;
 
   // Trajectory

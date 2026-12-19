@@ -146,7 +146,7 @@ void MeshDisplay::processMessage(const Mesh::ConstSharedPtr msg) {
 
   const std::string& ns = msg->ns;
 
-  if (msg->vertices.empty()) {
+  if (msg->vertices.data.empty()) {
     deleteVisual(ns);
     return;
   }

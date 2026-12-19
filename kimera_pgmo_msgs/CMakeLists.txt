@@ -9,12 +9,11 @@ find_package(std_msgs REQUIRED)
 
 rosidl_generate_interfaces(
   ${PROJECT_NAME}
-  msg/AbsolutePoseStamped.msg
   msg/Mesh.msg
   msg/MeshDelta.msg
   msg/TriangleIndices.msg
   msg/Vertex.msg
-  srv/LoadGraphMesh.srv
+  msg/Vertices.msg
   srv/MeshDeltaQuery.srv
   DEPENDENCIES
   builtin_interfaces

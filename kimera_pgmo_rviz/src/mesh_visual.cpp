@@ -9,7 +9,7 @@
 #include <OgreMaterialManager.h>
 #include <OgreSceneManager.h>
 #include <OgreSceneNode.h>
-#include <kimera_pgmo_ros/conversion/mesh_types.h>
+#include <kimera_pgmo_ros/conversion/vertices.h>
 #include <kimera_pgmo_ros/mesh_colorings.h>
 
 #include <Eigen/Dense>
@@ -105,10 +105,11 @@ void MeshVisual::setMaxVertices(size_t max_vertices) {
 }
 
 void MeshVisual::setMessage(const kimera_pgmo_msgs::msg::Mesh& mesh) {
-  const auto properties = conversions::vertexProperties(mesh.vertices);
+  // TODO(nathan) would be better for this to use vertices conversions
+  const auto properties = conversions::get_properties(mesh.vertices);
   std::vector<traits::Vertex> vertices;
-  vertices.reserve(mesh.vertices.size());
-  for (const auto& vertex : mesh.vertices) {
+  vertices.reserve(mesh.vertices.data.size());
+  for (const auto& vertex : mesh.vertices.data) {
     vertices.push_back(conversions::from_ros(vertex));
   }
 
