@@ -76,7 +76,8 @@ void MeshPublisherNode::publishMesh() {
   std::stringstream ss;
   ss << "Loaded mesh with " << mesh.vertices.size() << " vertices and "
      << mesh.faces.size() << " faces";
-  ss << std::boolalpha << " (properties: " << "has_color=" << mesh.properties.has_color
+  ss << std::boolalpha << " (properties: "
+     << "has_color=" << mesh.properties.has_color
      << ", has_stamp=" << mesh.properties.has_stamp
      << ", has_label=" << mesh.properties.has_label
      << ", has_first_seen_stamp=" << mesh.properties.has_first_seen_stamp << ")";
